@@ -2,14 +2,16 @@
 import '../styles/home.css';
 import org from '../data/org-graph.json';
 import faqs from '../data/faq.json';
+import { SAY } from '../scripts/check.js';
 const BOOK = 'https://wa.me/918359011231?text=Hi%2C%20I%27d%20like%20to%20book%20a%20free%20discovery%20call%20with%20Sankalp.';
 const jsonLd = { '@context': org['@context'], '@graph': [...org['@graph'], { '@type': 'FAQPage', '@id': 'https://sankalphealth.in/#faq', mainEntity: faqs.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }] };
+// ask, today and care feed the five pillar check. Food order: small trials only, so say "try". Diabetes medicine line stays.
 const pillars = [
-  { id: 'sleep', name: 'Sleep', slip: 'Wired at midnight, exhausted at 7.', work: ['The same wake-up time, every day', 'Screens, light and caffeine in the last hours', 'A wind-down that fits a real household'], read: ['Why sleep breaks, and what helps', 'blog/ayurveda-for-sleep-insomnia.html'] },
-  { id: 'food', name: 'Food', slip: 'Energy crashes an hour or two after eating.', work: ['Meal times built around your working day', 'What to eat first on the plate', 'Food from your own kitchen, with swaps instead of bans'], read: ['Is home food enough protein?', 'blog/the-protein-myth-why-sattvic-food-is-enough.html'] },
-  { id: 'movement', name: 'Movement', slip: 'Stiff by noon, winded on one flight of stairs.', work: ['A short walk after meals', 'Breaks in long hours of sitting', 'Strength work sized to your joints and age'] },
-  { id: 'gut', name: 'Gut', slip: 'Bloated or heavy after most meals.', work: ['Finding the foods and timings that trouble you', 'Gaps between meals, so the gut can finish', 'Fibre and curd, added at a pace you can take'], read: ['Triphala, an old gut remedy, tested', 'blog/triphala-the-three-fruit-formula-backed-by-science.html'] },
-  { id: 'mood', name: 'Mind and mood', slip: 'A mind that will not switch off.', work: ['A few minutes of slow breathing, daily', 'Limits on work, screens and news that you can keep', 'Telling real hunger from stress eating'], read: ['Breathing that calms an anxious mind', 'blog/yoga-and-pranayama-for-anxiety.html'] },
+  { id: 'sleep', name: 'Sleep', slip: 'Wired at midnight, exhausted at 7.', ask: 'Do you wake up rested?', today: 'Pick one wake-up time. Keep it for seven days, Sunday too.', care: 'Loud snoring, or gasping in sleep? Tell your doctor.', work: ['The same wake-up time, every day', 'Screens, light and caffeine in the last hours', 'A wind-down that fits a real household'], read: ['Why sleep breaks, and what helps', 'blog/ayurveda-for-sleep-insomnia.html'] },
+  { id: 'food', name: 'Food', slip: 'Energy crashes an hour or two after eating.', ask: 'Does your energy hold after a meal?', today: 'At your next meal, eat the sabzi and dal first. Rice or roti last.', care: 'On diabetes medicine? Ask your doctor before you change how you eat.', work: ['Meal times built around your working day', 'What to eat first on the plate', 'Food from your own kitchen, with swaps instead of bans'], read: ['Is home food enough protein?', 'blog/the-protein-myth-why-sattvic-food-is-enough.html'] },
+  { id: 'movement', name: 'Movement', slip: 'Stiff by noon, winded on one flight of stairs.', ask: 'Do you move for half an hour in the day?', today: 'Walk for ten minutes after dinner tonight.', care: 'Chest pain, or breathless on a short walk? See a doctor first.', work: ['A short walk after meals', 'Breaks in long hours of sitting', 'Strength work sized to your joints and age'] },
+  { id: 'gut', name: 'Gut', slip: 'Bloated or heavy after most meals.', ask: 'Does your stomach feel comfortable after meals?', today: 'For three days, write down what you ate each time it feels heavy.', care: 'Bleeding, weight loss or strong pain? See a doctor first.', work: ['Finding the foods and timings that trouble you', 'Gaps between meals, so the gut can finish', 'Fibre and curd, added at a pace you can take'], read: ['Triphala, an old gut remedy, tested', 'blog/triphala-the-three-fruit-formula-backed-by-science.html'] },
+  { id: 'mood', name: 'Mind and mood', slip: 'A mind that will not switch off.', ask: 'Does your mind switch off after work?', today: 'Tonight, breathe slowly for two minutes. Soft and easy, never forced.', care: 'Low most days? Talk to a doctor, or call Tele MANAS on 14416. It is free, day and night.', work: ['A few minutes of slow breathing, daily', 'Limits on work, screens and news that you can keep', 'Telling real hunger from stress eating'], read: ['Breathing that calms an anxious mind', 'blog/yoga-and-pranayama-for-anxiety.html'] },
 ];
 const tags = [
   { name: 'Brain', stress: 'On alert', rest: 'Clear again', at: '-0.03,-0.05,1.62', side: 'l' },
@@ -65,28 +67,42 @@ const desc = "Your diagnosis has a cause. Sankalp helps you find it and work on 
   <div class="stage" aria-hidden="true"><picture><source media="(min-aspect-ratio: 1/1)" srcset="/3d/poster-wide.webp"><img src="/3d/poster-tall.webp" alt=""></picture><canvas></canvas></div>
   <section class="step hero" data-step><div class="hold"><div class="say">
     <h1>Your diagnosis has a cause.</h1>
-    <p>We help you find it and work on it. Personal lifestyle coaching for diabetes, fatty liver, PCOS and gut trouble, alongside your doctor.</p>
+    <p>We help you find it and work on it. Personal lifestyle coaching for diabetes, high BP, fatty liver, PCOS and gut trouble, alongside your doctor.</p>
     <a class="btn" href={BOOK} target="_blank" rel="noopener">Book a free call</a>
   </div></div></section>
   <section class="step" data-step><div class="hold"><div class="say">
-    <h2>The report shows you the crack.</h2>
-    <p>Prediabetes. Fatty liver. PCOS. High BP. Medicine holds things steady, and that matters. But nobody has time to ask how the crack got there.</p>
+    <h2>The report shows the crack. The cause is lower down.</h2>
+    <p>Medicine holds things steady, and that matters. But five pillars hold up your health. When one slips, the others carry its load, until the roof gives.</p>
   </div></div></section>
-  <section class="step" data-step><div class="hold"><div class="say">
-    <h2>The cause is lower down.</h2>
-    <p>Five pillars hold up your health. When one slips, the others carry its load, until the roof gives.</p>
+  <section class="step check" data-step id="pillars"><div class="hold"><div class="slab quiz" id="check">
+    <h2>Which pillar is slipping for you?</h2>
+    <div class="chips" role="group" aria-label="Five pillars">{pillars.map((p) => <button type="button"><i></i>{p.name.replace(' and mood', '')}</button>)}</div>
+    {pillars.map((p, i) => (
+      <div class="ask" data-pane={'ask' + i} hidden={i > 0}>
+        <h3 tabindex="-1">{p.ask}</h3>
+        <div class="ans">{SAY.map((a) => <button type="button" aria-pressed="false">{a}</button>)}</div>
+        <button type="button" class="text" data-go="look">Just show me the five pillars</button>
+      </div>
+    ))}
+    {pillars.map((p, i) => (
+      <div class="look" data-pane={'look' + i} hidden>
+        <h3 class="big" tabindex="-1">{p.name}</h3>
+        <p class="slip">{p.slip}</p>
+        <h4>What we work on</h4>
+        <ul>{p.work.map((w) => <li>{w}</li>)}</ul>
+        <div class="row">{p.read && <a class="read" href={p.read[1]}>{p.read[0]}</a>}<button type="button" class="text" data-go="result">Answer the questions</button></div>
+      </div>
+    ))}
+    <div class="result" data-pane="result" hidden>
+      <h3 class="big verdict" tabindex="-1"></h3>
+      <p class="why"></p>
+      {pillars.map((p, i) => <div data-for={i} hidden><p class="today"><b>Try this first</b>{p.today}</p><p class="care">{p.care}</p></div>)}
+      <div data-for="-1" hidden><p class="today">Keep doing what you do. If a report still worries you, we can look at it together.</p></div>
+      <a class="btn send" href={BOOK} target="_blank" rel="noopener">Send my answers on WhatsApp</a>
+      <p class="note">Nothing is saved or sent until you press send in WhatsApp. This is a starting point, not a diagnosis.</p>
+      <div class="row"><button type="button" class="text" data-go="mine">What we work on</button><button type="button" class="text" data-go="again">Start again</button></div>
+    </div>
   </div></div></section>
-  <div id="pillars">
-  {pillars.map((p) => (
-    <section class="step pillar" data-step id={p.id}><div class="hold"><div class="slab">
-      <h2>{p.name}</h2>
-      <p class="slip">{p.slip}</p>
-      <h3>What we work on</h3>
-      <ul>{p.work.map((w) => <li>{w}</li>)}</ul>
-      {p.read && <a class="read" href={p.read[1]}>{p.read[0]}</a>}
-    </div></div></section>
-  ))}
-  </div>
   <section class="step last" data-step><div class="hold"><div class="say">
     <h2>Steady again, one pillar at a time.</h2>
     <p>Everyone's order is different. We find yours, and stay with you while it changes.</p>
@@ -175,9 +191,13 @@ const desc = "Your diagnosis has a cause. Sankalp helps you find it and work on 
   <a class="logo" href="#top"><img src="/logo.svg" alt="" width="30" height="30">Sankalp</a>
   <nav aria-label="Footer"><a href="#pillars">Five pillars</a><a href="#how">How it works</a><a href="#coach">Your coach</a><a href="pranayama.html">Pranayama</a><a href="blog/">Blog</a><a href="for-doctors.html">For doctors</a><a href="privacy.html">Privacy</a></nav>
   <p>Sankalp provides lifestyle and wellness coaching. It is not a medical service and does not diagnose, treat or cure any disease. Our coaching is intended to complement, never replace, care from a registered medical practitioner. Never stop or alter prescribed medication without consulting your doctor. If you are experiencing a medical emergency, contact emergency services immediately.</p>
+  <p>Organ shapes: <a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/desc.html" target="_blank" rel="noopener">BodyParts3D</a>, © The Database Center for Life Science, licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC Attribution 4.0 International</a>, changed by us. Simplified, for learning only.</p>
   <p>© 2026 Sankalp</p>
 </div></footer>
+<noscript><style>.check,.check .hold{height:auto!important;position:static}#check .look{display:block!important;margin-bottom:28px}#check .ask,#check .chips,#check .row button{display:none!important}</style></noscript>
 <script>
+  import { startCheck } from '../scripts/check.js';
+  startCheck(document.getElementById('check')!);
   const root = document.getElementById('story');
   const saver = (navigator as any).connection?.saveData;
   // Without WebGL (or with data saver on) the still picture stays and the page reads the same.
@@ -191,5 +211,4 @@ const desc = "Your diagnosis has a cause. Sankalp helps you find it and work on 
   document.addEventListener('click', (e) => { if (menu.open && !(e.target as Element).closest('summary')) menu.open = false; });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') menu.open = false; });
 </script>
-  <p>Organ shapes: <a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/desc.html" target="_blank" rel="noopener">BodyParts3D</a>, © The Database Center for Life Science, licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC Attribution 4.0 International</a>, changed by us. Simplified, for learning only.</p>
 </body></html>
