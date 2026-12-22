@@ -1,0 +1,36 @@
+/* only for pranayama.astro; the rest is home.css */
+header.top nav a[aria-current],.menu a[aria-current]{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px}
+.breath-page h1{font-size:clamp(40px,4.9vw,76px)}
+.breath-page .step.last2{height:135vh}
+.say .fine{font-size:17px;margin-top:18px;max-width:30em}
+.breath-page:not(.live) .live-only{display:none}
+.tracing{margin-top:26px;max-width:470px}
+.trace{display:block;width:100%;height:120px}
+.tracing div{display:flex;gap:22px;margin-top:10px;font-size:17px}
+.tracing span::before{content:"";display:inline-block;width:18px;height:4px;border-radius:2px;margin-right:8px;vertical-align:middle;background:#ffb552}
+.tracing .k2::before{height:12px;background:rgba(169,236,216,.45)}
+.say .now{font-size:24px;font-weight:650;color:#ffcf8a;min-height:1.5em;margin-top:18px}
+.guide .count{display:flex;align-items:baseline;gap:18px;height:0;margin:0;overflow:hidden;transition:height .3s}
+.guide.on .count{height:84px;margin-top:14px}
+.guide .word{font-size:34px;font-weight:650}
+.guide .num{font-size:68px;font-weight:600;font-stretch:115%;line-height:84px;color:#ffcf8a;font-variant-numeric:tabular-nums}
+.guide .btn{border:0;font-family:inherit;cursor:pointer;margin-top:24px}
+.guide .left{margin-left:18px;display:inline-block}
+.proof{background:#fff;padding:clamp(76px,10vw,150px) 0}
+.proof .in,.care .in{display:grid;grid-template-columns:1fr 1.7fr;gap:40px clamp(40px,7vw,110px)}
+.proof h2+p{margin-top:20px;font-size:19.5px;max-width:22em}
+.proof dl>div{display:grid;grid-template-columns:9.5em 1fr;gap:4px 24px;padding:20px 0 16px;border-top:1px solid #d5e2e1}
+.proof dt{font-size:21px;font-weight:650;line-height:1.3}
+.proof dd p{max-width:36em}
+.proof dd a{display:inline-block;padding:6px 0;color:var(--green);font-weight:600;text-underline-offset:4px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.care{background:#ffe2b8;color:#3a2200;padding:clamp(60px,7vw,100px) 0}
+.care h2{font-size:clamp(30px,3.2vw,46px)}
+.care p{font-size:20px;max-width:34em}
+.care p+p{margin-top:14px}
+@media (max-aspect-ratio:1/1){
+  .say .fine{font-size:16px;margin-top:10px}.tracing{margin-top:12px;max-width:none}.trace{height:76px}.tracing div{margin-top:4px;font-size:16px}
+  .say .now{font-size:20px;margin-top:8px}.guide .btn{margin-top:14px}.guide.on .count{height:64px;margin-top:4px}.guide .word{font-size:28px}.guide .num{font-size:52px;line-height:64px}
+}
+@media (max-width:760px){.proof .in,.care .in{grid-template-columns:1fr}.proof dl>div{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){.breath-page .tracing{display:none}}

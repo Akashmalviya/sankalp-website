@@ -122,7 +122,7 @@ footer .logo{color:#fff}
 footer .logo img{filter:brightness(0) invert(1)}
 footer p{max-width:62em;margin-top:12px}
 
-@media (max-width:1020px){header.top nav{display:none}.menu{display:block}header.top .btn.small{margin-left:auto}header.top{gap:10px}.how ol{grid-template-columns:1fr 1fr}}
+@media (max-width:1100px){header.top nav{display:none}.menu{display:block}header.top .btn.small{margin-left:auto}header.top{gap:10px}.how ol{grid-template-columns:1fr 1fr}}
 @media (max-aspect-ratio:1/1){
   .hold{align-items:flex-end;padding-bottom:22px}
   .say,.slab{width:100%;position:relative}

@@ -1,0 +1,151 @@
+---
+import '../styles/home.css';
+import '../styles/pranayama.css';
+const BOOK = 'https://wa.me/918359011231?text=Hi%2C%20I%27d%20like%20to%20book%20a%20free%20discovery%20call%20with%20Sankalp.';
+const title = 'Pranayama and Dhyana: what one slow breath does inside your body | Sankalp';
+const desc = 'See how slow breathing and meditation work through the whole body: the diaphragm, the heart, the calming nerve, digestion and the brain. Then breathe along for one minute.';
+// Health wording checked on 22 Dec 2026. Keep "may" and "can"; no cure claims; do not say meditation grows the brain (Kral 2022 found no change in structure).
+const tags = [
+  { name: 'Brain', stress: 'On alert', rest: 'Settling', at: '-0.03,-0.05,1.62', side: 'l' },
+  { name: 'Lungs', stress: 'Quick breaths', rest: 'Slow, deep breaths', at: '-0.09,-0.07,1.26', side: 'l' },
+  { name: 'Liver', stress: 'Releases sugar', rest: 'Stores sugar', at: '-0.09,-0.08,1.10', side: 'l' },
+  { name: 'Gut', stress: 'Slowed down', rest: 'Digesting', at: '-0.06,-0.08,0.93', side: 'l' },
+  { name: 'Muscles', stress: 'Tight', rest: 'Letting go', at: '0.17,-0.03,1.35', side: 'r' },
+  { name: 'Heart', stress: 'Fast and hard', rest: 'Slower, steady', at: '0.035,-0.09,1.205', side: 'r' },
+  { name: 'Stress glands', stress: 'Send adrenaline', rest: 'Quieter', at: '0.055,0.02,1.095', side: 'r' },
+];
+const cascade = [['stress', 'Tense', 'Quick, shallow breaths. The whole body stays ready for trouble.'], ['rest', 'After slow breathing', 'Calm spreads out from the chest, up to the head and down to the gut.']];
+const mind = [['stress', 'Busy mind', 'Thoughts fire everywhere, each one pulling at you.'], ['rest', 'In dhyana', 'You rest on one thing. When the mind wanders, you bring it back.']];
+const path = [['stress', 'First sittings', 'The path is thin. The mind slips off it again and again.'], ['rest', 'With daily practice', 'Every return uses the same path, and coming back gets easier.']];
+const ways = [['rest', 'Slow breathing', 'In through the nose for 4, out for 6. The simplest place to start.'], ['rest', 'Nadi shodhana', 'In through one nostril, out through the other, then swap. No holding.'], ['rest', 'Bhramari', 'Breathe in, then hum softly all the way out. Feel it in your face.']];
+const studies = [
+  ['Heart', 'Slow breathing, about six breaths a minute, makes the heartbeat more flexible while you do it.', 'Good evidence', 'https://pubmed.ncbi.nlm.nih.gov/35623448/'],
+  ['Blood pressure', 'Regular slow breathing may lower it a little. It does not replace medicine.', 'Mixed evidence', 'https://pubmed.ncbi.nlm.nih.gov/31331557/'],
+  ['Stress', 'Breathing practice can ease stress and anxiety a little for some people.', 'Fair evidence', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC9828383/'],
+  ['Digestion', 'Belly breathing may ease acid reflux, alongside medical care.', 'Early evidence', 'https://pubmed.ncbi.nlm.nih.gov/32233626/'],
+  ['Sleep', 'It may help some people sleep a little better.', 'Early evidence', 'https://www.nccih.nih.gov/health/providers/digest/mind-and-body-practices-for-sleep-disorders'],
+  ['Brain', 'Repeating a skill strengthens the links you use for it. Whether meditation reshapes the brain is still being studied. One study of 218 people saw no change in structure after 8 weeks.', 'Still open', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC9122316/'],
+];
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" type="image/svg+xml" href="favicon.svg"><link rel="apple-touch-icon" href="/images/apple-touch-icon.png"><link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#0e2b39">
+<title>{title}</title><meta name="description" content={desc}>
+<link rel="canonical" href="https://sankalphealth.in/pranayama.html">
+<meta property="og:type" content="website"><meta property="og:url" content="https://sankalphealth.in/pranayama.html"><meta property="og:title" content={title}><meta property="og:description" content={desc}><meta property="og:image" content="https://sankalphealth.in/images/og-default.png"><meta property="og:site_name" content="Sankalp">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content={title}><meta name="twitter:description" content={desc}><meta name="twitter:image" content="https://sankalphealth.in/images/og-default.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anek+Latin:wdth,wght@75..125,300..800&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="/3d/seated-wide.webp" media="(min-aspect-ratio: 1/1)"><link rel="preload" as="image" href="/3d/seated-tall.webp" media="(max-aspect-ratio: 1/1)">
+<script is:inline async src="https://www.googletagmanager.com/gtag/js?id=G-F6SVRXGV2Q"></script>
+<script is:inline>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-F6SVRXGV2Q');</script>
+</head>
+<body>
+<a class="skip" href="#start">Skip the story</a>
+<header class="top" id="top">
+  <a class="logo" href="index.html"><img src="/logo.svg" alt="" width="34" height="34">Sankalp</a>
+  <nav aria-label="Main"><a href="index.html#pillars">Five pillars</a><a href="index.html#how">How it works</a><a href="index.html#coach">Your coach</a><a href="pranayama.html" aria-current="page">Pranayama</a><a href="blog/">Blog</a><a href="for-doctors.html">For doctors</a></nav>
+  <a class="btn small" href={BOOK} target="_blank" rel="noopener">Book a free call</a>
+  <details class="menu"><summary aria-label="Menu"><span></span><span></span></summary>
+    <div><a href="index.html#pillars">Five pillars</a><a href="index.html#how">How it works</a><a href="index.html#coach">Your coach</a><a href="pranayama.html" aria-current="page">Pranayama</a><a href="blog/">Blog</a><a href="for-doctors.html">For doctors</a></div></details>
+</header>
+<main>
+<div id="scenes">
+<div class="inside breath-page" id="breath" data-mode="rest">
+  <div class="stage" aria-hidden="true"><picture><source media="(min-aspect-ratio: 1/1)" srcset="/3d/seated-wide.webp"><img src="/3d/seated-tall.webp" alt=""></picture><canvas></canvas><svg class="leaders"></svg>
+    {tags.map((t) => <div class="tag" data-at={t.at} data-side={t.side}><b>{t.name}</b><span class="s">{t.stress}</span><span class="r">{t.rest}</span></div>)}</div>
+  <section class="step first" data-step><div class="hold"><div class="say">
+    <h1>One slow breath reaches your whole body.</h1>
+    <p>Pranayama is the practice of breath. Dhyana is meditation. Follow one breath and see what they do inside you.</p>
+  </div></div></section>
+  <section class="step" data-step><div class="hold"><div class="say">
+    <h2>It starts under your lungs.</h2>
+    <p>A dome of muscle, the diaphragm, pulls down and the lungs fill. It lifts, and the air leaves. A slow breath lets it move all the way.</p>
+  </div></div></section>
+  <section class="step" data-step><div class="hold"><div class="say">
+    <h2>Your heart listens.</h2>
+    <p>It beats a little faster as you breathe in and slower as you breathe out. The signal runs down the vagus nerve, the body's main calming line.</p>
+    <div class="live-only tracing" aria-hidden="true"><canvas class="trace"></canvas><div><span class="k1">Heartbeat</span><span class="k2">Breath</span></div></div>
+  </div></div></section>
+  <section class="step two" data-step><div class="hold"><div class="say">
+    <h2>Then calm spreads.</h2>
+    <div class="modes">{cascade.map(([m, b, t], i) => <button type="button" data-pick data-mode-btn={m} aria-pressed={String(i === 1)}><b>{b}</b><span>{t}</span></button>)}</div>
+    <p class="fine">Doctors call this the parasympathetic nervous system, or rest and digest.</p>
+  </div></div></section>
+  <section class="step" data-step><div class="hold"><div class="say">
+    <h2>Digestion gets its turn.</h2>
+    <p>In rest mode the stomach and gut move food along, and the liver stores sugar for later.</p>
+  </div></div></section>
+  <section class="step two" data-step><div class="hold"><div class="say">
+    <h2>Dhyana gives the mind one place to rest.</h2>
+    <div class="modes">{mind.map(([m, b, t], i) => <button type="button" data-pick data-mode-btn={m} aria-pressed={String(i === 1)}><b>{b}</b><span>{t}</span></button>)}</div>
+  </div></div></section>
+  <section class="step two" data-step><div class="hold"><div class="say">
+    <h2>What you repeat grows stronger.</h2>
+    <div class="modes">{path.map(([m, b, t], i) => <button type="button" data-pick data-mode-btn={m} aria-pressed={String(i === 1)}><b>{b}</b><span>{t}</span></button>)}</div>
+    <p class="fine">This is neuroplasticity: the brain strengthens the links it uses. The glowing path is a picture of the idea, not a scan.</p>
+  </div></div></section>
+  <section class="step two" data-step><div class="hold"><div class="say">
+    <h2>Three ways to breathe</h2>
+    <div class="modes">{ways.map(([m, b, t], i) => <button type="button" data-pick data-mode-btn={m} aria-pressed={String(i === 0)}><b>{b}</b><span>{t}</span></button>)}</div>
+    <p class="live-only now" aria-hidden="true"></p>
+  </div></div></section>
+  <section class="step last2" data-step><div class="hold"><div class="say">
+    <h2>Now breathe with the figure.</h2>
+    <p>Sit easy. In through the nose for 4, out for 6. Six breaths take one minute.</p>
+    <div class="live-only guide"><p class="count"><span class="word" aria-live="polite"></span><span class="num" aria-hidden="true"></span></p><button type="button" class="btn">Start one minute</button><span class="left"></span></div>
+  </div></div></section>
+</div>
+</div>
+
+<section class="how begin" id="start"><div class="in">
+  <h2>Five minutes a day is a good start</h2>
+  <ol>
+    <li><b>Sit</b><span>Chair or floor</span><p>Back tall, shoulders loose. Sitting cross-legged is not needed.</p></li>
+    <li><b>Breathe slowly</b><span>3 minutes</span><p>In for 4, out for 6, through the nose. If it feels tight, make it shorter.</p></li>
+    <li><b>Then just sit</b><span>2 minutes</span><p>Stay with the breath. The mind will wander. Bringing it back is the practice.</p></li>
+    <li><b>Same time tomorrow</b><span>Four weeks</span><p>In one study, five minutes a day for four weeks lifted people's mood.</p></li>
+  </ol>
+</div></section>
+
+<section class="proof" id="studies"><div class="in">
+  <div><h2>What studies say so far</h2><p>Most effects are gentle, and some are still being tested. We would rather tell you that than promise a miracle.</p></div>
+  <dl>{studies.map(([n, t, e, href]) => <div><dt>{n}</dt><dd><p>{t}</p><a href={href} target="_blank" rel="noopener">{e}<span class="sr">: study on {n.toLowerCase()}</span></a></dd></div>)}</dl>
+</div></section>
+
+<section class="care"><div class="in">
+  <h2>Ask your doctor first if</h2>
+  <div>
+    <p>you are pregnant, or have heart or lung disease, high blood pressure, glaucoma, epilepsy, panic attacks, past trauma or a history of psychosis.</p>
+    <p>In these cases skip breath holding and fast, forceful breathing such as kapalabhati and bhastrika.</p>
+    <p><b>Stop if</b> you feel dizzy, breathless, upset or have chest pain. Chest pain that does not pass needs emergency care. Keep taking your medicines.</p>
+  </div>
+</div></section>
+
+<section class="end"><div class="in">
+  <h2>Not sure where to begin?</h2>
+  <p>Tell us about your day, your sleep and your stress. We will help you find a practice that fits.</p>
+  <a class="btn" href={BOOK} target="_blank" rel="noopener">Book a free call</a>
+  <a class="plain" href="blog/yoga-and-pranayama-for-anxiety.html">Read: breathing for an anxious mind</a>
+</div></section>
+</main>
+<footer><div class="in">
+  <a class="logo" href="index.html"><img src="/logo.svg" alt="" width="30" height="30">Sankalp</a>
+  <nav aria-label="Footer"><a href="index.html#pillars">Five pillars</a><a href="index.html#how">How it works</a><a href="index.html#coach">Your coach</a><a href="pranayama.html">Pranayama</a><a href="blog/">Blog</a><a href="for-doctors.html">For doctors</a><a href="privacy.html">Privacy</a></nav>
+  <p>Sankalp provides lifestyle and wellness coaching. It is not a medical service and does not diagnose, treat or cure any disease. Our coaching is intended to complement, never replace, care from a registered medical practitioner. Never stop or alter prescribed medication without consulting your doctor. If you are experiencing a medical emergency, contact emergency services immediately.</p>
+  <p>© 2026 Sankalp</p>
+</div></footer>
+<script>
+  const root = document.getElementById('breath')!;
+  // Without WebGL (or with data saver on) the still picture stays and the page reads the same.
+  if (!(navigator as any).connection?.saveData) import('../scripts/breath.js').then((m) => m.start(root)).catch((e) => console.warn('3D view not started:', e));
+  const top = document.querySelector('header.top')!;
+  new IntersectionObserver(([e]) => top.classList.toggle('solid', !e.isIntersecting && e.boundingClientRect.top < 0), { rootMargin: '-80px 0px 0px 0px' }).observe(document.getElementById('scenes')!);
+  const menu = document.querySelector<HTMLDetailsElement>('.menu')!;
+  document.addEventListener('click', (e) => { if (menu.open && !(e.target as Element).closest('summary')) menu.open = false; });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') menu.open = false; });
+</script>
+</body></html>
