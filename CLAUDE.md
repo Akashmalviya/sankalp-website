@@ -17,7 +17,9 @@ npm run build && npm run preview   # build to dist/ then serve it
 
 ## Repo shape
 
-- `src/pages/index.html` — the landing page. This is the **new** (redesign) homepage: white/green/gold, Fraunces + Inter fonts, WebGL "breathing orb" hero (vendored `three.min.js`). It's still a fully self-contained `.html` file (its own inline nav/footer, not the shared components below) since its hero/orb wiring is bespoke — but every other page now visually matches it.
+- `src/pages/index.astro` — the landing page: a scroll story around one 3D pavilion (roof = the diagnosis, five pillars = the cause). Own header and footer, `src/styles/home.css`, Anek Latin type. `src/scripts/pavilion.js` (three.js from npm) moves the camera and pillars from the scroll position: one `KEYS` entry per `[data-step]` section, in the same order. FAQ copy and `FAQPage` JSON-LD both come from `src/data/faq.json`; other JSON-LD is `src/data/org-graph.json`. Without WebGL, or with data saver on, the still `public/3d/poster-*.webp` shows instead.
+- `blender/` — source of the 3D model. `pavilion.py` builds it, `bake.py` bakes two lights (evening, morning) into textures, `pack.sh` compresses them into `public/3d/` (`-m` files are for phones). Rebuild: `blender -b -P blender/pavilion.py -- export <dir> 200 && bash blender/pack.sh <dir>` (about 8 minutes). Quick look: `... -- preview evening out.png hero`. Retake the posters after a change to the model or the first camera.
+- The second 3D scene on the homepage, `#inside` ("two modes"), is `src/scripts/body.js`: a glass body where stress and rest travel head to hips through 12 bands. Its model is `blender/body.py` + `pack-body.sh` (body and bones: Blender Studio Human Base Meshes, CC0, downloaded separately; organs and nerves are ours, simplified). It loads only when the reader gets near. `src/scripts/quality.js` lowers the picture sharpness on slow devices. Health wording there was checked against Harvard Health and Cleveland Clinic on 22 Dec 2026: keep "slows", not "stops", and "clear thinking gets harder".
 - `src/pages/prakriti-assessment.html` — standalone interactive quiz; all logic lives in its inline `<script>` at the bottom. Still on the **old** purple/gold brand (Cinzel/Cormorant Garamond) — the one page not yet re-themed.
 - `src/pages/blog/<slug>.astro` — one `.astro` file per article, using `BlogPostLayout` (see below). Re-themed to the new brand.
 - `src/pages/blog/index.astro` — the blog hub/listing page (builds to `blog/index.html`). Uses `Header`/`Footer` directly (no `BlogPostLayout`, since it's a card grid, not an article).
@@ -31,7 +33,7 @@ npm run build && npm run preview   # build to dist/ then serve it
 
 ## ⚠️ One page still on the old brand
 
-`src/pages/prakriti-assessment.html` is the one page not yet re-themed — it's still purple/gold, Cinzel/Cormorant Garamond, fully self-contained. Everything else (homepage, blog, for-doctors, privacy, app) is on the new white/green/gold brand now, though `index.html` and `prakriti-assessment.html` don't use the shared `Header`/`Footer` components (see above).
+`src/pages/prakriti-assessment.html` is the one page not yet re-themed — it's still purple/gold, Cinzel/Cormorant Garamond, fully self-contained. Everything else (homepage, blog, for-doctors, privacy, app) is on the new white/green/gold brand now, though `index.astro` and `prakriti-assessment.html` don't use the shared `Header`/`Footer` components (see above).
 
 ## Architecture: shared Header/Footer/layouts, but pages beyond that are still fairly self-contained
 
@@ -54,11 +56,11 @@ Unchanged from before the migration — Astro preserves the exact directory stru
 A new post requires changes in **three** places (and one more if you want it indexed):
 
 1. Create `src/pages/blog/<slug>.astro`. Copy an existing post (e.g. `src/pages/blog/ashwagandha-the-ancient-herb-proven-by-modern-science.astro`) as the template. It imports `BlogPostLayout` and passes `title`, `description`, `path` (e.g. `/blog/<slug>.html`), `headline` (plain text, used in JSON-LD), `publishDate` (ISO date), `tag` (the small eyebrow above the hero title), `heroTitle`/`heroSub` (HTML allowed). The article body is just the children of `<BlogPostLayout>...</BlogPostLayout>` — reuse the shared classes from `blog-post.css` (`.article`, `.quote`, `.highlight-box`, `.dual-lens`, `.benefits-grid`/`.benefit-card`, `.mechanism-list`, `.paper-list`, `.dosage-box`, `.warning-box`, `.faq`, `.related`, `.blog-cta`) wherever they fit; add a page-scoped `<style>` block only for genuinely new components. If the post needs `FAQPage`/`HowTo` JSON-LD beyond the standard `BlogPosting` schema the layout already emits, pass it via `<Fragment slot="head"><script type="application/ld+json" set:html={JSON.stringify(...)} /></Fragment>` (see `yoga-and-pranayama-for-anxiety.astro` for the pattern).
-2. Add a new `<a class="bcard">` inside the `.blog-grid` in `src/pages/index.html` (newest first). Each card needs: `href`, a `<span class="tag">`, `<h3>`, `<p>` description, and a "Read More →" span.
+2. Optional: add it to the short list in the `#blog` section of `src/pages/index.astro`.
 3. Add a matching `<a class="hcard">` to the `.hubgrid` in `src/pages/blog/index.astro` (the crawlable blog hub) — newest first.
 4. Add the post URL to `public/sitemap.xml` (priority `0.7`) so search engines discover it.
 
-If you skip step 2 or 3 the post still works but is unreachable from the site's navigation; skip step 4 and it won't be in the sitemap.
+If you skip step 3 the post still works but is unreachable from the site's navigation; skip step 4 and it won't be in the sitemap.
 
 > OG/Twitter share images use `images/og-default.png` (1200×630). It was rendered from an HTML template via headless Chrome — there is no committed source file, so regenerate from scratch if the brand changes. `apple-touch-icon.png`, `manifest.json`, and `theme-color` are wired into every page's `<head>`.
 
@@ -77,7 +79,7 @@ When changing question count, don't hard-code the total — `questions.length` i
 
 - Headings use **Fraunces** (serif), body copy uses **Inter**, Sanskrit uses **Noto Sans Devanagari** (`class="dev"` in `brand.css`).
 - Tokens (defined in `src/styles/brand.css`, all pages that import it share these): `--green: #157a5b` / `--green-dark` / `--green-soft` (primary accent), `--gold: #b0894f` / `--gold-soft` (secondary accent), `--ink` (headings), `--text` (body), `--muted` (secondary text), `--line` (borders), `--bg`/`--bg-soft`/`--bg-card` (white-based surfaces), `--accent`/`--accent-soft` (orange, "stress mode" / warning contexts), `--air`/`--fire`/`--earth` (Vata/Pitta/Kapha color-coding — reused across dosha comparisons wherever they appear), `--radius`, `--shadow`/`--shadow-lg`.
-- The logo is the animated lotus mark (inline SVG, defined in `Header.astro`/`Footer.astro` and duplicated inline in `index.html`'s own nav) + "Sankalp" wordmark in Fraunces — not the old Devanagari-span wordmark below.
+- The logo is the animated lotus mark (inline SVG, defined in `Header.astro`/`Footer.astro` and as `public/logo.svg` on the homepage) + "Sankalp" wordmark in Fraunces — not the old Devanagari-span wordmark below.
 
 ### Old brand (prakriti-assessment.html only)
 

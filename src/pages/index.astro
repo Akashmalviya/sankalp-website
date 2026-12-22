@@ -1,0 +1,194 @@
+---
+import '../styles/home.css';
+import org from '../data/org-graph.json';
+import faqs from '../data/faq.json';
+const BOOK = 'https://wa.me/918359011231?text=Hi%2C%20I%27d%20like%20to%20book%20a%20free%20discovery%20call%20with%20Sankalp.';
+const jsonLd = { '@context': org['@context'], '@graph': [...org['@graph'], { '@type': 'FAQPage', '@id': 'https://sankalphealth.in/#faq', mainEntity: faqs.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }] };
+const pillars = [
+  { id: 'sleep', name: 'Sleep', slip: 'Wired at midnight, exhausted at 7.', work: ['The same wake-up time, every day', 'Screens, light and caffeine in the last hours', 'A wind-down that fits a real household'], read: ['Why sleep breaks, and what helps', 'blog/ayurveda-for-sleep-insomnia.html'] },
+  { id: 'food', name: 'Food', slip: 'Energy crashes an hour or two after eating.', work: ['Meal times built around your working day', 'What to eat first on the plate', 'Food from your own kitchen, with swaps instead of bans'], read: ['Is home food enough protein?', 'blog/the-protein-myth-why-sattvic-food-is-enough.html'] },
+  { id: 'movement', name: 'Movement', slip: 'Stiff by noon, winded on one flight of stairs.', work: ['A short walk after meals', 'Breaks in long hours of sitting', 'Strength work sized to your joints and age'] },
+  { id: 'gut', name: 'Gut', slip: 'Bloated or heavy after most meals.', work: ['Finding the foods and timings that trouble you', 'Gaps between meals, so the gut can finish', 'Fibre and curd, added at a pace you can take'], read: ['Triphala, an old gut remedy, tested', 'blog/triphala-the-three-fruit-formula-backed-by-science.html'] },
+  { id: 'mood', name: 'Mind and mood', slip: 'A mind that will not switch off.', work: ['A few minutes of slow breathing, daily', 'Limits on work, screens and news that you can keep', 'Telling real hunger from stress eating'], read: ['Breathing that calms an anxious mind', 'blog/yoga-and-pranayama-for-anxiety.html'] },
+];
+const tags = [
+  { name: 'Brain', stress: 'On alert', rest: 'Clear again', at: '-0.03,-0.05,1.62', side: 'l' },
+  { name: 'Lungs', stress: 'Quick breaths', rest: 'Slow breaths', at: '-0.09,-0.07,1.26', side: 'l' },
+  { name: 'Liver', stress: 'Releases sugar', rest: 'Stores sugar', at: '-0.09,-0.08,1.10', side: 'l' },
+  { name: 'Gut', stress: 'Slowed down', rest: 'Digesting', at: '-0.06,-0.08,0.93', side: 'l' },
+  { name: 'Pupils', stress: 'Wide', rest: 'Small', at: '0.0315,-0.115,1.571', side: 'r' },
+  { name: 'Heart', stress: 'Fast and hard', rest: 'Slow, steady', at: '0.035,-0.09,1.205', side: 'r' },
+  { name: 'Stress glands', stress: 'Send adrenaline', rest: 'Quiet', at: '0.055,0.02,1.095', side: 'r' },
+  { name: 'Muscles', stress: 'Tight', rest: 'Loose', at: '0.24,-0.02,1.15', side: 'r' },
+];
+const modes = [
+  { name: 'Brain', stress: 'The alarm rises, and clear thinking gets harder. Pupils open wide.', rest: 'The alarm settles. You can think again.' },
+  { name: 'Heart and lungs', stress: 'The heart beats fast and hard, blood pressure rises, breaths come quickly.', rest: 'The heart slows. Breaths get long and easy.' },
+  { name: 'Stress hormones', stress: 'Small glands above the kidneys send out adrenaline, then cortisol. The liver adds sugar to the blood.', rest: 'The glands go quiet. Sugar is stored for later.' },
+  { name: 'Stomach and gut', stress: 'Digestion slows down. Food can sit heavy.', rest: 'Digestion moves again, and your meal gets used.' },
+];
+const title = 'Sankalp — Personalised Lifestyle Medicine for Diabetes, Fatty Liver, PCOS & Gut Health';
+const desc = "Your diagnosis has a cause. Sankalp helps you find it and work on it, across the five pillars your health runs on: nutrition, sleep, movement, gut and emotional health. Book a free 30-minute discovery call.";
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" type="image/svg+xml" href="favicon.svg"><link rel="apple-touch-icon" href="/images/apple-touch-icon.png"><link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#0e2b39">
+<title>{title}</title><meta name="description" content={desc}>
+<link rel="canonical" href="https://sankalphealth.in/">
+<meta property="og:type" content="website"><meta property="og:url" content="https://sankalphealth.in/"><meta property="og:title" content="Sankalp — Personalised Lifestyle Medicine"><meta property="og:description" content={desc}><meta property="og:image" content="https://sankalphealth.in/images/og-default.png"><meta property="og:site_name" content="Sankalp">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Sankalp — Personalised Lifestyle Medicine"><meta name="twitter:description" content={desc}><meta name="twitter:image" content="https://sankalphealth.in/images/og-default.png">
+<!-- Not typed as a medical organisation on purpose: this is lifestyle coaching. FAQ text must match the visible FAQ (same file). -->
+<script type="application/ld+json" is:inline set:html={JSON.stringify(jsonLd)} />
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anek+Latin:wdth,wght@75..125,300..800&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="/3d/poster-wide.webp" media="(min-aspect-ratio: 1/1)"><link rel="preload" as="image" href="/3d/poster-tall.webp" media="(max-aspect-ratio: 1/1)">
+<script is:inline async src="https://www.googletagmanager.com/gtag/js?id=G-F6SVRXGV2Q"></script>
+<script is:inline>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-F6SVRXGV2Q');</script>
+</head>
+<body>
+<a class="skip" href="#how">Skip the story</a>
+<header class="top" id="top">
+  <a class="logo" href="#top"><img src="/logo.svg" alt="" width="34" height="34">Sankalp</a>
+  <nav aria-label="Main">
+    <a href="#pillars">Five pillars</a><a href="#how">How it works</a><a href="#coach">Your coach</a><a href="blog/">Blog</a><a href="for-doctors.html">For doctors</a>
+  </nav>
+  <a class="btn small" href={BOOK} target="_blank" rel="noopener">Book a free call</a>
+  <details class="menu"><summary aria-label="Menu"><span></span><span></span></summary>
+    <div><a href="#pillars">Five pillars</a><a href="#how">How it works</a><a href="#coach">Your coach</a><a href="blog/">Blog</a><a href="for-doctors.html">For doctors</a></div></details>
+</header>
+<main>
+<div id="scenes">
+<div class="story" id="story">
+  <div class="stage" aria-hidden="true"><picture><source media="(min-aspect-ratio: 1/1)" srcset="/3d/poster-wide.webp"><img src="/3d/poster-tall.webp" alt=""></picture><canvas></canvas></div>
+  <section class="step hero" data-step><div class="hold"><div class="say">
+    <h1>Your diagnosis has a cause.</h1>
+    <p>We help you find it and work on it. Personal lifestyle coaching for diabetes, fatty liver, PCOS and gut trouble, alongside your doctor.</p>
+    <a class="btn" href={BOOK} target="_blank" rel="noopener">Book a free call</a>
+  </div></div></section>
+  <section class="step" data-step><div class="hold"><div class="say">
+    <h2>The report shows you the crack.</h2>
+    <p>Prediabetes. Fatty liver. PCOS. High BP. Medicine holds things steady, and that matters. But nobody has time to ask how the crack got there.</p>
+  </div></div></section>
+  <section class="step" data-step><div class="hold"><div class="say">
+    <h2>The cause is lower down.</h2>
+    <p>Five pillars hold up your health. When one slips, the others carry its load, until the roof gives.</p>
+  </div></div></section>
+  <div id="pillars">
+  {pillars.map((p) => (
+    <section class="step pillar" data-step id={p.id}><div class="hold"><div class="slab">
+      <h2>{p.name}</h2>
+      <p class="slip">{p.slip}</p>
+      <h3>What we work on</h3>
+      <ul>{p.work.map((w) => <li>{w}</li>)}</ul>
+      {p.read && <a class="read" href={p.read[1]}>{p.read[0]}</a>}
+    </div></div></section>
+  ))}
+  </div>
+  <section class="step last" data-step><div class="hold"><div class="say">
+    <h2>Steady again, one pillar at a time.</h2>
+    <p>Everyone's order is different. We find yours, and stay with you while it changes.</p>
+    <a class="btn" href={BOOK} target="_blank" rel="noopener">Book a free call</a>
+    <p class="hint">Drag the pavilion to look around</p>
+  </div></div></section>
+</div>
+
+<div class="inside" id="inside" data-mode="rest">
+  <div class="stage" aria-hidden="true"><picture><source media="(min-aspect-ratio: 1/1)" srcset="/3d/body-wide.webp"><img src="/3d/body-tall.webp" alt="" loading="lazy"></picture><canvas></canvas><svg class="leaders"></svg>
+    {tags.map((t) => <div class="tag" data-at={t.at} data-side={t.side}><b>{t.name}</b><span class="s">{t.stress}</span><span class="r">{t.rest}</span></div>)}</div>
+  <section class="step first" data-step><div class="hold"><div class="say">
+    <h2>Now look inside. Your body has two modes.</h2>
+    <p>Stress mode is for danger. Rest mode is for repair. Doctors call them the sympathetic and parasympathetic nervous systems. You need both.</p>
+  </div></div></section>
+  <section class="step" data-step><div class="hold"><div class="say">
+    <h2>One message can set off the alarm.</h2>
+    <p>An angry boss, a bill, a bad night. It starts in the brain and runs down through everything.</p>
+  </div></div></section>
+  {modes.map((m) => (
+    <section class="step two" data-step><div class="hold"><div class="say">
+      <h2>{m.name}</h2>
+      <div class="modes">
+        <button type="button" data-mode-btn="stress" aria-pressed="false"><b>Stress mode</b><span>{m.stress}</span></button>
+        <button type="button" data-mode-btn="rest" aria-pressed="true"><b>Rest mode</b><span>{m.rest}</span></button>
+      </div>
+    </div></div></section>
+  ))}
+  <section class="step last2" data-step><div class="hold"><div class="say">
+    <h2>The trouble starts when the alarm never stops.</h2>
+    <p>Sleep, food, movement, gut and mind are how we help your body find its way back to rest.</p>
+    <p class="with"><span class="breath">Breathe in</span> with the lungs. Three slow breaths is a start.</p>
+    <a class="read" href="blog/sns-pns-how-your-nervous-system-controls-health.html">Read how the two modes work</a>
+  </div></div></section>
+</div>
+</div>
+
+<section class="how" id="how"><div class="in">
+  <h2>A coach, a plan, and someone who checks in</h2>
+  <ol>
+    <li><b>Free call</b><span>30 minutes</span><p>Tell us what is going on. We tell you honestly whether we can help.</p></li>
+    <li><b>Find the cause</b><span>Week 1</span><p>Meals, sleep, movement, digestion, stress, history and reports. We look for the pattern.</p></li>
+    <li><b>Your plan</b><span>Week 1 to 2</span><p>A few doable changes, in the right order. Never ten things at once.</p></li>
+    <li><b>We stay with you</b><span>Ongoing</span><p>Regular check-ins. What works stays, what doesn't gets changed.</p></li>
+  </ol>
+</div></section>
+
+<section class="coach" id="coach"><div class="in">
+  <div class="who">
+    <h2>I'm Akash, your coach. I'm not a doctor.</h2>
+    <p>I don't diagnose, prescribe or touch anyone's medication. If you need a physician, I'll say so on the first call.</p>
+    <p>What I have is nine years inside this subject. It began in 2017 with my own health and one question: why does everyone treat the symptom, and nobody ask what caused it?</p>
+    <p>Sankalp is early. You won't find testimonials here until they are real and the people behind them have said yes. For now I'm taking a small founding group, and you work directly with me.</p>
+  </div>
+  <div class="vows">
+    <div><h3>What I will do</h3><ul>
+      <li>Take a full history before I suggest anything</li><li>Build your plan myself, not from a template</li><li>Explain the reason behind every change</li><li>Tell you plainly when something is outside what I can help with</li></ul></div>
+    <div><h3>What I will never do</h3><ul>
+      <li>Stop, reduce or advise on your medication</li><li>Promise to cure or reverse a condition</li><li>Sell you supplements, detoxes or cleanses</li><li>Take you on if I don't believe I can help</li></ul></div>
+  </div>
+</div></section>
+
+<section class="faq" id="faq"><div class="in">
+  <h2>Before you call</h2>
+  <div>{faqs.map(([q, a]) => <details><summary>{q}</summary><p>{a}</p></details>)}</div>
+</div></section>
+
+<section class="blog" id="blog"><div class="in">
+  <h2>Five-minute reads</h2>
+  <ul>
+    <li><a href="blog/yoga-and-pranayama-for-anxiety.html">Calm an anxious mind with breathing and gentle movement</a></li>
+    <li><a href="blog/ayurveda-for-sleep-insomnia.html">Can't sleep? Find the cause, and what helps</a></li>
+    <li><a href="blog/sns-pns-how-your-nervous-system-controls-health.html">Your body has an accelerator and a brake</a></li>
+    <li><a href="blog/">All articles</a></li>
+  </ul>
+</div></section>
+
+<section class="end"><div class="in">
+  <h2>Start with a conversation.</h2>
+  <p>Thirty minutes, no cost. If we're not right for you, we'll tell you that instead.</p>
+  <a class="btn" href={BOOK} target="_blank" rel="noopener">Book a free call</a>
+  <a class="plain" href="https://chat.whatsapp.com/KrM12p1vtUXF1ZQkssvBF3" target="_blank" rel="noopener">Or join our WhatsApp community</a>
+</div></section>
+</main>
+<footer><div class="in">
+  <a class="logo" href="#top"><img src="/logo.svg" alt="" width="30" height="30">Sankalp</a>
+  <nav aria-label="Footer"><a href="#pillars">Five pillars</a><a href="#how">How it works</a><a href="#coach">Your coach</a><a href="blog/">Blog</a><a href="for-doctors.html">For doctors</a><a href="privacy.html">Privacy</a></nav>
+  <p>Sankalp provides lifestyle and wellness coaching. It is not a medical service and does not diagnose, treat or cure any disease. Our coaching is intended to complement, never replace, care from a registered medical practitioner. Never stop or alter prescribed medication without consulting your doctor. If you are experiencing a medical emergency, contact emergency services immediately.</p>
+  <p>© 2026 Sankalp</p>
+</div></footer>
+<script>
+  const root = document.getElementById('story');
+  const saver = (navigator as any).connection?.saveData;
+  // Without WebGL (or with data saver on) the still picture stays and the page reads the same.
+  if (root && !saver) import('../scripts/pavilion.js').then((m) => m.start(root)).catch((e) => console.warn('3D view not started:', e));
+  // the body scene loads when the reader gets near it
+  const inside = document.getElementById('inside');
+  if (inside && !saver) { const io = new IntersectionObserver(([e]) => { if (!e.isIntersecting) return; io.disconnect(); import('../scripts/body.js').then((m) => m.start(inside)).catch((e) => console.warn('Body view not started:', e)); }, { rootMargin: '350% 0px' }); io.observe(inside); }
+  const top = document.querySelector('header.top')!;
+  new IntersectionObserver(([e]) => top.classList.toggle('solid', !e.isIntersecting && e.boundingClientRect.top < 0), { rootMargin: '-80px 0px 0px 0px' }).observe(document.getElementById('scenes')!);
+  const menu = document.querySelector<HTMLDetailsElement>('.menu')!;
+  document.addEventListener('click', (e) => { if (menu.open && !(e.target as Element).closest('summary')) menu.open = false; });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') menu.open = false; });
+</script>
+</body></html>

@@ -1,0 +1,65 @@
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "Organization",
+   "@id": "https://sankalphealth.in/#org",
+   "name": "Sankalp",
+   "url": "https://sankalphealth.in",
+   "logo": "https://sankalphealth.in/favicon.svg",
+   "image": "https://sankalphealth.in/images/og-default.png",
+   "description": "Sankalp provides personalised lifestyle medicine coaching across five pillars — nutrition, sleep, movement, gut health and emotional health — for people living with lifestyle-driven conditions.",
+   "founder": {
+    "@id": "https://sankalphealth.in/#akash"
+   },
+   "areaServed": "IN",
+   "contactPoint": {
+    "@type": "ContactPoint",
+    "contactType": "customer support",
+    "url": "https://wa.me/918359011231",
+    "availableLanguage": [
+     "en",
+     "hi"
+    ]
+   }
+  },
+  {
+   "@type": "Person",
+   "@id": "https://sankalphealth.in/#akash",
+   "name": "Akash Malviya",
+   "jobTitle": "Lifestyle coach",
+   "description": "Founder of Sankalp. Has studied metabolic and lifestyle health since 2017. Not a medical doctor; does not diagnose, prescribe or advise on medication.",
+   "worksFor": {
+    "@id": "https://sankalphealth.in/#org"
+   },
+   "url": "https://sankalphealth.in/#coach"
+  },
+  {
+   "@type": "Service",
+   "@id": "https://sankalphealth.in/#service",
+   "name": "Personalised lifestyle coaching",
+   "serviceType": "Lifestyle and health coaching",
+   "provider": {
+    "@id": "https://sankalphealth.in/#org"
+   },
+   "areaServed": "IN",
+   "description": "One-to-one coaching across nutrition, sleep, movement, gut health and emotional health, for people living with prediabetes, type 2 diabetes, fatty liver, PCOS, obesity, IBS, thyroid conditions, insomnia and chronic fatigue. Complements medical treatment and never replaces it.",
+   "offers": {
+    "@type": "Offer",
+    "name": "Free discovery call",
+    "price": "0",
+    "priceCurrency": "INR",
+    "description": "A 30-minute call at no cost and with no obligation."
+   }
+  },
+  {
+   "@type": "WebSite",
+   "@id": "https://sankalphealth.in/#website",
+   "name": "Sankalp",
+   "url": "https://sankalphealth.in",
+   "publisher": {
+    "@id": "https://sankalphealth.in/#org"
+   }
+  }
+ ]
+}
