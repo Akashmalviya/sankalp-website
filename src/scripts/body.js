@@ -98,7 +98,7 @@ export async function start(root) {
   root.addEventListener('click', (e) => { const b = e.target.closest('[data-mode-btn]'); if (!b) return; tapped = 1; setMode(b.dataset.modeBtn === 'stress' ? 1 : 0); });
   const where = () => {
     const y = scrollY + innerHeight / 2, L = centers.length - 1; let i = 0, f = 0;
-    if (y > centers[L]) i = L; else if (y > centers[0]) { while (i < L && y >= centers[i + 1]) i++; f = (y - centers[i]) / (centers[i + 1] - centers[i]); }
+    if (y >= centers[L]) i = L; else if (y > centers[0]) { while (i < L && y >= centers[i + 1]) i++; f = (y - centers[i]) / (centers[i + 1] - centers[i]); }
     const st = f > 0.55 ? i + 1 : i; if (st !== stop) { stop = st; since = performance.now(); tapped = null; }
     // each stop opens in stress, then settles into rest by itself
     if (tapped === null) { const m = st === 0 || st === L ? 0 : st === 1 ? 1 : performance.now() - since < 4200 ? 1 : 0; if (m !== mode) setMode(m); }

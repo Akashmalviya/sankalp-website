@@ -37,10 +37,12 @@ def aim(n,d,roll=0):
     """point a bone along a world direction, then roll it about itself"""
     bpy.context.view_layer.update(); p=ao.pose.bones[n]; cur=(p.tail-p.head).normalized(); d=Vector(d).normalized()
     q=Quaternion(d,R(roll))@cur.rotation_difference(d); M=p.matrix.copy(); L=M.to_translation(); p.matrix=Matrix.Translation(L)@q.to_matrix().to_4x4()@Matrix.Translation(-L)@M
+# Siddhasana: left heel at the centre, right ankle stacked above it, knees low, spine straight
+def to(n,target,roll=0): bpy.context.view_layer.update(); aim(n,Vector(target)-ao.pose.bones[n].head,roll)
+KNEE=(.375,-.285,.728); ANK=dict(L=(.035,-.185,.712),R=(-.012,-.235,.775))
 for s,n in((1,'L'),(-1,'R')):
-    aim('thigh'+n,(s*.86,-.60,-.10),s*-62); f=0 if n=='L' else 1
-    aim('shin'+n,(-s*.93,-.30-.13*f,-.16-.02*f),0); aim('foot'+n,(-s*.80,-.15,-.12),0)
-    aim('up'+n,(s*.40,-.22,-.90)); aim('fore'+n,(s*.42,-.70,-.56),s*PALM*.45); aim('hand'+n,(s*.16,-.93,-.30),s*PALM)
+    to('thigh'+n,(s*KNEE[0],KNEE[1],KNEE[2]),s*-78); to('shin'+n,ANK[n],s*-20); aim('foot'+n,(-s*.97,-.18 if n=='L' else .10,-.10),s*-30)
+    to('up'+n,(s*.268,-.055,1.125)); to('fore'+n,(s*.335,-.235,.905),s*PALM*.45); aim('hand'+n,(s*.30,-.86,-.42),s*PALM)
 bpy.context.view_layer.update()
 me2=bpy.data.meshes.new_from_object(sk.evaluated_get(bpy.context.evaluated_depsgraph_get())); bpy.data.objects.remove(sk); sk=bpy.data.objects.new('seated',me2); S.collection.objects.link(sk)
 
@@ -101,16 +103,19 @@ for s in(-1,1):
     path.append(tube('p',[(s*.012,-.094,1.612),(s*.026,-.080,1.636),(s*.036,-.045,1.651),(s*.038,-.005,1.645),(s*.030,.024,1.622),(s*.014,.010,1.606),(s*.008,-.030,1.604),(s*.009,-.068,1.600),(s*.012,-.094,1.612)],.0011,None,8,12,True))
 path.append(tube('p',[(-.036,-.045,1.651),(-.016,-.05,1.633),(0,-.05,1.628),(.016,-.05,1.633),(.036,-.045,1.651)],.0009,None,8,10,True))
 join('mind_path',path)
-me2.polygons.foreach_set('use_smooth',[True]*len(me2.polygons)); n=sum(len(p.vertices)-2 for p in me2.polygons); d=sk.modifiers.new('d','DECIMATE'); d.ratio=30000/n; bpy.context.view_layer.objects.active=sk; bpy.ops.object.modifier_apply(modifier='d')
+MATZ=min(v.co.z for v in me2.vertices)+.006
+exec(open(__file__.replace('seated.py','yogi.py')).read())
 print('OBJ',{o.name:len(o.data.polygons) for o in S.objects if o.type=='MESH'})
 if MODE=='preview':
+    studio(); keep=WEAR+['seated']
     for o in S.objects:
-        if o.type=='MESH':
-            m=bpy.data.materials.new(o.name); m.diffuse_color={'seated':(.35,.75,.75,.35),'nerves_stress':(1,.4,.1,1),'nerves_rest':(.1,.9,.6,1),'diaphragm':(1,.5,.4,1),'mind_path':(1,.8,.1,1),'mind_web':(1,1,1,1),'brain':(.9,.6,.6,.3)}.get(o.name,(.8,.5,.45,1)); o.data.materials.clear(); o.data.materials.append(m)
-    S.render.engine='BLENDER_WORKBENCH'; S.display.shading.show_cavity=True; S.display.shading.color_type='MATERIAL'; S.render.resolution_x=S.render.resolution_y=640
-    c=bpy.data.cameras.new('c'); c.lens=60; o=bpy.data.objects.new('c',c); S.collection.objects.link(o); S.camera=o
-    for i,l in enumerate(((0,-2.6,1.3),(1.9,-1.8,1.5),(0,-1.6,3.0))):
-        o.location=l; o.rotation_euler=(Vector(l)-Vector((0,-.1,1.16))).to_track_quat('Z','Y').to_euler(); S.render.filepath=OUT.replace('.png',f'{i}.png'); bpy.ops.render.render(write_still=True)
+        if o.type=='MESH': o.hide_render=o.name not in keep
+    S.cycles.samples=40; S.cycles.use_denoising=True; S.render.resolution_x=S.render.resolution_y=800; S.world.node_tree.nodes['Background'].inputs[1].default_value=.42
+    c=bpy.data.cameras.new('c'); o=bpy.data.objects.new('c',c); S.collection.objects.link(o); S.camera=o
+    for i,(l,t,f) in enumerate((((.45,-2.6,1.45),(0,-.1,1.17),70),((.28,-.75,1.60),(0,-.05,1.56),70),((-1.2,-1.3,1.35),(0,-.1,1.12),70))):
+        c.lens=f; o.location=l; o.rotation_euler=(Vector(l)-Vector(t)).to_track_quat('Z','Y').to_euler(); S.render.filepath=OUT.replace('.png',f'{i}.png'); bpy.ops.render.render(write_still=True)
 else:
-    import os; os.makedirs(OUT,exist_ok=True); bpy.ops.object.select_all(action='SELECT')
-    bpy.ops.export_scene.gltf(filepath=OUT+'/raw.glb',use_selection=True,export_materials='NONE',export_normals=True,export_yup=True,export_cameras=False,export_lights=False); print('DONE')
+    import os; os.makedirs(OUT,exist_ok=True); studio(); bake_yogi(OUT,int(A[4]) if len(A)>4 else 96)
+    for n in('seated','clothes','mat'): [bpy.data.objects[n].data.color_attributes.remove(c) for c in list(bpy.data.objects[n].data.color_attributes)]
+    bpy.ops.object.select_all(action='SELECT')
+    bpy.ops.export_scene.gltf(filepath=OUT+'/raw.glb',use_selection=True,export_materials='NONE',export_normals=True,export_yup=True,export_vertex_color='ACTIVE',export_cameras=False,export_lights=False); print('DONE')

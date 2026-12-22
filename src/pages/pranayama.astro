@@ -3,7 +3,7 @@ import '../styles/home.css';
 import '../styles/pranayama.css';
 const BOOK = 'https://wa.me/918359011231?text=Hi%2C%20I%27d%20like%20to%20book%20a%20free%20discovery%20call%20with%20Sankalp.';
 const title = 'Pranayama and Dhyana: what one slow breath does inside your body | Sankalp';
-const desc = 'See how slow breathing and meditation work through the whole body: the diaphragm, the heart, the calming nerve, digestion and the brain. Then breathe along for one minute.';
+const desc = 'See how slow breathing and meditation work through the whole body: the diaphragm, the heart, the calming nerve, digestion and the brain, and what sattvic and tamasic food change. Then breathe along for one minute.';
 // Health wording checked on 22 Dec 2026. Keep "may" and "can"; no cure claims; do not say meditation grows the brain (Kral 2022 found no change in structure).
 const tags = [
   { name: 'Brain', stress: 'On alert', rest: 'Settling', at: '-0.03,-0.05,1.62', side: 'l' },
@@ -18,6 +18,11 @@ const cascade = [['stress', 'Tense', 'Quick, shallow breaths. The whole body sta
 const mind = [['stress', 'Busy mind', 'Thoughts fire everywhere, each one pulling at you.'], ['rest', 'In dhyana', 'You rest on one thing. When the mind wanders, you bring it back.']];
 const path = [['stress', 'First sittings', 'The path is thin. The mind slips off it again and again.'], ['rest', 'With daily practice', 'Every return uses the same path, and coming back gets easier.']];
 const ways = [['rest', 'Slow breathing', 'In through the nose for 4, out for 6. The simplest place to start.'], ['rest', 'Nadi shodhana', 'In through one nostril, out through the other, then swap. No holding.'], ['rest', 'Bhramari', 'Breathe in, then hum softly all the way out. Feel it in your face.']];
+const plate = [['stress', 'Tamasic', 'Stale, spoiled and leftover food, says the Gita. Today we would add deep-fried, packaged and very sugary food.'], ['rest', 'Sattvic', 'Fresh, simple and satisfying: dal, rice, roti, vegetables, curd, fruit and nuts.']];
+const gut = [['stress', 'After tamasic food', 'A rich, fried meal can leave you heavy and sleepy. With little fibre, the bowels move less easily.'], ['rest', 'After sattvic food', 'Fibre keeps things moving, and it feeds the helpful bacteria in your gut.']];
+const brain = [['stress', 'After tamasic food', 'Blood sugar can shoot up, then dip, and you are hungry again soon.'], ['rest', 'After sattvic food', 'Fibre slows the sugar down. The rise is gentler, and so is the fall.']];
+const protein = [['stress', 'Processed protein', 'Sausages, salami, bacon. Eating these often raises the risk of bowel cancer, and is linked with type 2 diabetes.'], ['rest', 'Whole protein', 'Dal, chana, curd, paneer and nuts. Dal eaten with rice or roti gives better protein than either alone.']];
+// Sattvic and tamasic are a traditional grouping (Gita 17.8 to 17.10). Health claims are about the foods, never about the words. Do not say food is proven to calm or dull the mind.
 const studies = [
   ['Heart', 'Slow breathing, about six breaths a minute, makes the heartbeat more flexible while you do it.', 'Good evidence', 'https://pubmed.ncbi.nlm.nih.gov/35623448/'],
   ['Blood pressure', 'Regular slow breathing may lower it a little. It does not replace medicine.', 'Mixed evidence', 'https://pubmed.ncbi.nlm.nih.gov/31331557/'],
@@ -25,6 +30,9 @@ const studies = [
   ['Digestion', 'Belly breathing may ease acid reflux, alongside medical care.', 'Early evidence', 'https://pubmed.ncbi.nlm.nih.gov/32233626/'],
   ['Sleep', 'It may help some people sleep a little better.', 'Early evidence', 'https://www.nccih.nih.gov/health/providers/digest/mind-and-body-practices-for-sleep-disorders'],
   ['Brain', 'Repeating a skill strengthens the links you use for it. Whether meditation reshapes the brain is still being studied. One study of 218 people saw no change in structure after 8 weeks.', 'Still open', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC9122316/'],
+  ['Fibre', 'It softens the rise in blood sugar and helps the bowels move.', 'Good evidence', 'https://nutritionsource.hsph.harvard.edu/carbohydrates/fiber/'],
+  ['Packaged food', 'People who eat a lot of ultra-processed food have more depression. This is a link. It does not prove the food is the cause.', 'Early evidence', 'https://www.ncbi.nlm.nih.gov/pmc/articles/PMC9268228/'],
+  ['Processed meat', 'It causes bowel cancer. The more you eat, the higher the risk.', 'Good evidence', 'https://www.who.int/news-room/questions-and-answers/item/cancer-carcinogenicity-of-the-consumption-of-red-meat-and-processed-meat'],
 ];
 ---
 <!DOCTYPE html>
@@ -98,6 +106,29 @@ const studies = [
     <p>Sit easy. In through the nose for 4, out for 6. Six breaths take one minute.</p>
     <div class="live-only guide"><p class="count"><span class="word" aria-live="polite"></span><span class="num" aria-hidden="true"></span></p><button type="button" class="btn">Start one minute</button><span class="left"></span></div>
   </div></div></section>
+  <div id="food">
+  <section class="step two" data-step><div class="hold"><div class="say">
+    <h2>Food reaches you the same way.</h2>
+    <div class="modes">{plate.map(([m, b, t], i) => <button type="button" data-pick data-mode-btn={m} aria-pressed={String(i === 1)}><b>{b}</b><span>{t}</span></button>)}</div>
+    <p class="fine">These two groups come from the Bhagavad Gita. They are tradition, not a lab result.</p>
+  </div></div></section>
+  <section class="step two" data-step><div class="hold"><div class="say">
+    <h2>Your gut feels it first.</h2>
+    <div class="modes">{gut.map(([m, b, t], i) => <button type="button" data-pick data-mode-btn={m} aria-pressed={String(i === 1)}><b>{b}</b><span>{t}</span></button>)}</div>
+    <p class="fine">Gut and brain talk to each other, partly through the vagus nerve.</p>
+  </div></div></section>
+  <section class="step two" data-step><div class="hold"><div class="say">
+    <h2>Then your brain.</h2>
+    <div class="modes">{brain.map(([m, b, t], i) => <button type="button" data-pick data-mode-btn={m} aria-pressed={String(i === 1)}><b>{b}</b><span>{t}</span></button>)}</div>
+    <div class="live-only sweet" aria-hidden="true"><canvas class="sugar"></canvas><span>Blood sugar in the hours after a meal (a sketch)</span></div>
+    <p class="fine">In studies, people who eat a lot of packaged food have more low mood. That is a link, not proof.</p>
+  </div></div></section>
+  <section class="step two last3" data-step><div class="hold"><div class="say">
+    <h2>Choose protein that still looks like food.</h2>
+    <div class="modes">{protein.map(([m, b, t], i) => <button type="button" data-pick data-mode-btn={m} aria-pressed={String(i === 1)}><b>{b}</b><span>{t}</span></button>)}</div>
+    <p class="fine">Most healthy people can get enough protein from food, without powders.</p>
+  </div></div></section>
+  </div>
 </div>
 </div>
 
@@ -120,8 +151,9 @@ const studies = [
   <h2>Ask your doctor first if</h2>
   <div>
     <p>you are pregnant, or have heart or lung disease, high blood pressure, glaucoma, epilepsy, panic attacks, past trauma or a history of psychosis.</p>
-    <p>In these cases skip breath holding and fast, forceful breathing such as kapalabhati and bhastrika.</p>
+    <p>With any of these, skip breath holding and fast, forceful breathing such as kapalabhati and bhastrika.</p>
     <p><b>Stop if</b> you feel dizzy, breathless, upset or have chest pain. Chest pain that does not pass needs emergency care. Keep taking your medicines.</p>
+    <p>Before a big change in what you eat, ask first if you take diabetes medicine, have kidney disease, are pregnant or have had an eating disorder.</p>
   </div>
 </div></section>
 

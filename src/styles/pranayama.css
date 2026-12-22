@@ -34,3 +34,6 @@ header.top nav a[aria-current],.menu a[aria-current]{text-decoration:underline;t
 }
 @media (max-width:760px){.proof .in,.care .in{grid-template-columns:1fr}.proof dl>div{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){.breath-page .tracing{display:none}}
+.sweet{margin-top:18px;max-width:470px}.sugar{display:block;width:100%;height:96px}.sweet span{font-size:16px}
+.breath-page .last3{height:118vh}
+@media (max-aspect-ratio:1/1){.sweet{margin-top:8px;max-width:none}.sugar{height:56px}.sweet span{font-size:14.5px}}
