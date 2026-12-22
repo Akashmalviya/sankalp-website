@@ -71,7 +71,6 @@ html:not([data-sky]) .last .say{color:#fff}
 .chips{display:flex;gap:6px;margin:24px 0 22px}
 .quiz:not([data-phase=ask]) .chips{margin-top:0}
 .chips button{flex:1 1 auto;display:grid;justify-items:center;gap:7px;padding:6px 3px 5px;font-size:16px;line-height:1.1;background:none;border:0;border-bottom:3px solid transparent;color:var(--soft)}
-.chips button:disabled{cursor:default}
 .chips button[aria-current]{color:var(--ink);font-weight:650;border-color:var(--ink)}
 /* a small pillar: whole, half standing, sunk */
 .chips i{display:block;width:18px;height:30px;border-radius:3px 3px 1px 1px;background:#d5e2e1;clip-path:inset(0 0 0 0);transition:clip-path .7s cubic-bezier(.3,1.4,.5,1),background .3s}
@@ -92,7 +91,8 @@ html:not([data-sky]) .last .say{color:#fff}
 .quiz .today{margin-top:18px;font-size:21px;line-height:1.35}
 .quiz .today b{display:block;font-size:17px;font-weight:650;color:var(--green)}
 .quiz .care{margin-top:10px;font-size:16.5px;line-height:1.4;color:var(--soft)}
-.quiz .send{margin-top:20px;white-space:nowrap}
+.quiz .care a{color:var(--green);font-weight:600;text-underline-offset:3px}
+.quiz .send{margin-top:20px;border:0;font-size:19px;font-weight:650;color:#2b1700;white-space:nowrap}
 .quiz .note{margin-top:12px;font-size:15.5px;line-height:1.4;color:var(--soft)}
 
 /* two modes: the glass body */
@@ -194,6 +194,23 @@ footer p a{text-underline-offset:3px}
   .slab h3{margin-bottom:4px}
   .slab li{padding:8px 0 6px;font-size:17px;line-height:1.3}
   .read{margin-top:4px}
+}
+/* short, wide screens: a phone on its side, or a laptop zoomed in. The check scrolls like a normal card */
+@media (max-height:520px) and (min-aspect-ratio:1/1){
+  .hold{padding:66px var(--pad) 14px}
+  .say{width:min(50vw,520px)}
+  .say h1{font-size:34px}.say h2{font-size:28px}
+  .say p{margin-top:8px;font-size:16px;line-height:1.4}.say .btn{margin-top:12px}
+  .modes{grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;max-width:none}.modes button{padding:8px 12px 5px}.modes b{font-size:16px;margin-bottom:0}.modes span{font-size:14.5px;line-height:1.25}
+  .tag,.leaders{display:none}   /* no room for them beside the words */
+  .check{height:auto;min-height:118vh}
+  .check .hold{position:relative;height:auto;min-height:100vh}
+  .quiz{width:min(56vw,460px);padding:18px 20px 12px;scroll-margin-top:66px}
+  .quiz>h2,.quiz .big{font-size:26px}
+  .chips{margin:12px 0;gap:2px}.chips button{font-size:15px;min-width:0}.chips i{height:22px}
+  .ask h3{font-size:19px}.ans{margin:10px 0 4px;gap:8px}.ans button{min-height:48px;font-size:16.5px}
+  .quiz .today{margin-top:10px;font-size:18px}
+  .quiz .send{margin-top:12px;font-size:17px;padding:3px 18px 0;min-height:48px}
 }
 @media (max-width:760px){
   h1{font-size:clamp(36px,11vw,56px)}h2{font-size:clamp(31px,8.8vw,48px)}

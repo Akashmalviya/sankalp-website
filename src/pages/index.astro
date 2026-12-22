@@ -11,7 +11,7 @@ const pillars = [
   { id: 'food', name: 'Food', slip: 'Energy crashes an hour or two after eating.', ask: 'Does your energy hold after a meal?', today: 'At your next meal, eat the sabzi and dal first. Rice or roti last.', care: 'On diabetes medicine? Ask your doctor before you change how you eat.', work: ['Meal times built around your working day', 'What to eat first on the plate', 'Food from your own kitchen, with swaps instead of bans'], read: ['Is home food enough protein?', 'blog/the-protein-myth-why-sattvic-food-is-enough.html'] },
   { id: 'movement', name: 'Movement', slip: 'Stiff by noon, winded on one flight of stairs.', ask: 'Do you move for half an hour in the day?', today: 'Walk for ten minutes after dinner tonight.', care: 'Chest pain, or breathless on a short walk? See a doctor first.', work: ['A short walk after meals', 'Breaks in long hours of sitting', 'Strength work sized to your joints and age'] },
   { id: 'gut', name: 'Gut', slip: 'Bloated or heavy after most meals.', ask: 'Does your stomach feel comfortable after meals?', today: 'For three days, write down what you ate each time it feels heavy.', care: 'Bleeding, weight loss or strong pain? See a doctor first.', work: ['Finding the foods and timings that trouble you', 'Gaps between meals, so the gut can finish', 'Fibre and curd, added at a pace you can take'], read: ['Triphala, an old gut remedy, tested', 'blog/triphala-the-three-fruit-formula-backed-by-science.html'] },
-  { id: 'mood', name: 'Mind and mood', slip: 'A mind that will not switch off.', ask: 'Does your mind switch off after work?', today: 'Tonight, breathe slowly for two minutes. Soft and easy, never forced.', care: 'Low most days? Talk to a doctor, or call Tele MANAS on 14416. It is free, day and night.', work: ['A few minutes of slow breathing, daily', 'Limits on work, screens and news that you can keep', 'Telling real hunger from stress eating'], read: ['Breathing that calms an anxious mind', 'blog/yoga-and-pranayama-for-anxiety.html'] },
+  { id: 'mood', name: 'Mind and mood', slip: 'A mind that will not switch off.', ask: 'Does your mind switch off after work?', today: 'Tonight, breathe slowly for two minutes. Soft and easy, never forced.', care: 'Low most days? Talk to a doctor, or call Tele MANAS on <a href="tel:14416">14416</a>. It is free, day and night.', work: ['A few minutes of slow breathing, daily', 'Limits on work, screens and news that you can keep', 'Telling real hunger from stress eating'], read: ['Breathing that calms an anxious mind', 'blog/yoga-and-pranayama-for-anxiety.html'] },
 ];
 const tags = [
   { name: 'Brain', stress: 'On alert', rest: 'Clear again', at: '-0.03,-0.05,1.62', side: 'l' },
@@ -72,7 +72,7 @@ const desc = "Your diagnosis has a cause. Sankalp helps you find it and work on 
   </div></div></section>
   <section class="step" data-step><div class="hold"><div class="say">
     <h2>The report shows the crack. The cause is lower down.</h2>
-    <p>Medicine holds things steady, and that matters. But five pillars hold up your health. When one slips, the others carry its load, until the roof gives.</p>
+    <p>Medicine holds things steady, and that matters. Family history and age play a part too. But five pillars carry your health, and those you can work on. When one slips, the others take its load.</p>
   </div></div></section>
   <section class="step check" data-step id="pillars"><div class="hold"><div class="slab quiz" id="check">
     <h2>Which pillar is slipping for you?</h2>
@@ -80,7 +80,7 @@ const desc = "Your diagnosis has a cause. Sankalp helps you find it and work on 
     {pillars.map((p, i) => (
       <div class="ask" data-pane={'ask' + i} hidden={i > 0}>
         <h3 tabindex="-1">{p.ask}</h3>
-        <div class="ans">{SAY.map((a) => <button type="button" aria-pressed="false">{a}</button>)}</div>
+        <div class="ans" role="group" aria-label={p.ask}>{SAY.map((a) => <button type="button" aria-pressed="false">{a}</button>)}</div>
         <button type="button" class="text" data-go="look">Just show me the five pillars</button>
       </div>
     ))}
@@ -90,17 +90,19 @@ const desc = "Your diagnosis has a cause. Sankalp helps you find it and work on 
         <p class="slip">{p.slip}</p>
         <h4>What we work on</h4>
         <ul>{p.work.map((w) => <li>{w}</li>)}</ul>
+        <p class="care" set:html={p.care} />
         <div class="row">{p.read && <a class="read" href={p.read[1]}>{p.read[0]}</a>}<button type="button" class="text" data-go="result">Answer the questions</button></div>
       </div>
     ))}
     <div class="result" data-pane="result" hidden>
       <h3 class="big verdict" tabindex="-1"></h3>
       <p class="why"></p>
-      {pillars.map((p, i) => <div data-for={i} hidden><p class="today"><b>Try this first</b>{p.today}</p><p class="care">{p.care}</p></div>)}
-      <div data-for="-1" hidden><p class="today">Keep doing what you do. If a report still worries you, we can look at it together.</p></div>
-      <a class="btn send" href={BOOK} target="_blank" rel="noopener">Send my answers on WhatsApp</a>
-      <p class="note">Nothing is saved or sent until you press send in WhatsApp. This is a starting point, not a diagnosis.</p>
-      <div class="row"><button type="button" class="text" data-go="mine">What we work on</button><button type="button" class="text" data-go="again">Start again</button></div>
+      {pillars.map((p, i) => <div data-for={i} hidden><p class="today"><b>Try this first</b>{p.today}</p><p class="care" set:html={p.care} /></div>)}
+      <div data-for="-1" hidden><p class="today">Keep doing what you do. If a report worries you, show it to your doctor. We can help with the daily habits.</p></div>
+      <p class="care also" hidden><span></span> <a href="tel:14416">Call 14416, free, day and night.</a></p>
+      <button type="button" class="btn send">Send my answers on WhatsApp</button>
+      <p class="note">We don't save your answers. They reach us only if you press send in WhatsApp. This is a starting point, not a diagnosis.</p>
+      <div class="row"><button type="button" class="text" data-go="mine">What we work on</button><button type="button" class="text" data-go="edit">Change my answers</button></div>
     </div>
   </div></div></section>
   <section class="step last" data-step><div class="hold"><div class="say">
@@ -204,7 +206,7 @@ const desc = "Your diagnosis has a cause. Sankalp helps you find it and work on 
   if (root && !saver) import('../scripts/pavilion.js').then((m) => m.start(root)).catch((e) => console.warn('3D view not started:', e));
   // the body scene loads when the reader gets near it
   const inside = document.getElementById('inside');
-  if (inside && !saver) { const io = new IntersectionObserver(([e]) => { if (!e.isIntersecting) return; io.disconnect(); import('../scripts/body.js').then((m) => m.start(inside)).catch((e) => console.warn('Body view not started:', e)); }, { rootMargin: '350% 0px' }); io.observe(inside); }
+  if (inside && !saver) { const io = new IntersectionObserver(([e]) => { if (!e.isIntersecting) return; io.disconnect(); import('../scripts/body.js').then((m) => m.start(inside)).catch((e) => console.warn('Body view not started:', e)); }, { rootMargin: '200% 0px' }); io.observe(inside); }
   const top = document.querySelector('header.top')!;
   new IntersectionObserver(([e]) => top.classList.toggle('solid', !e.isIntersecting && e.boundingClientRect.top < 0), { rootMargin: '-80px 0px 0px 0px' }).observe(document.getElementById('scenes')!);
   const menu = document.querySelector<HTMLDetailsElement>('.menu')!;

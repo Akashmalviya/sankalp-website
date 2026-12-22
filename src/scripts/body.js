@@ -126,6 +126,7 @@ export async function start(root) {
   const at = (d) => { const x = clamp(d) * (N - 1), i = Math.floor(x); return mix(S[i], S[Math.min(N - 1, i + 1)], x - i); };
 
   const frame = (now) => {
+    if (gl.getContext().isContextLost()) return;
     raf = 0; const raw = now - last, dt = Math.min(0.05, raw / 1000 || 0.016); last = now; if (vis) q(raw);
     const goal = where(); p = reduced ? Math.round(goal) : p + (goal - p) * (1 - Math.exp(-dt * 8));
     const k = 1 - Math.exp(-dt * (reduced ? 99 : 13)); S[0] += (mode - S[0]) * k; for (let i = 1; i < N; i++) S[i] += (S[i - 1] - S[i]) * k;

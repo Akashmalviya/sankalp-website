@@ -188,6 +188,7 @@ export async function start(root) {
 
   let visible = true, raf = 0;
   const frame = (now) => {
+    if (gl.getContext().isContextLost()) return;   // the still picture is back; do not touch the sky colour
     raf = 0; const raw = now - last; if (visible) q2(raw); const dt = Math.min(0.05, (now - last) / 1000 || 0.016); last = now; if (!reduced) uTime.value += dt;
     const g = target(); p = reduced ? Math.round(g) : p + (g - p) * (1 - Math.exp(-dt * 9)); if (Math.abs(g - p) < 0.0004) p = g;
     const lim = Math.round(p) === KEYS.length - 1 ? 9 : 0.5; yawTo = clamp(yawTo, -lim, lim); yaw = reduced ? yawTo : yaw + (yawTo - yaw) * (1 - Math.exp(-dt * 7));
