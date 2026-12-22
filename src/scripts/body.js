@@ -1,6 +1,6 @@
 // "Two modes": a glass body. Stress colour runs down from the brain, rest colour follows it.
 // Model: blender/body.py. The mode travels through 12 bands from head (0) to hips (11), so every organ changes in its turn.
-import { WebGLRenderer, Scene, PerspectiveCamera, ShaderMaterial, TextureLoader, Mesh, PlaneGeometry, SphereGeometry, Group, Vector3, Vector2, Points, BufferGeometry, BufferAttribute, AdditiveBlending, NormalBlending, NoColorSpace, LinearMipmapLinearFilter, LinearSRGBColorSpace } from 'three';
+import { WebGLRenderer, Scene, PerspectiveCamera, ShaderMaterial, TextureLoader, Mesh, PlaneGeometry, Group, Vector3, Vector2, Points, BufferGeometry, BufferAttribute, AdditiveBlending, NormalBlending, NoColorSpace, LinearMipmapLinearFilter, LinearSRGBColorSpace } from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { quality } from './quality.js';
@@ -11,12 +11,11 @@ const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), mix = (a, b, t) 
 const depth = (z) => clamp((1.68 - z) / 0.86);
 
 // name: centre (Blender), how it reacts (1 = busy in stress, 0 = busy in rest)
-const ORGANS = { brain: [[0, -0.03, 1.607], 1], eyes: [[0, -0.101, 1.571], 1], heart: [[0.018, -0.055, 1.205], 1], lungs: [[0, -0.018, 1.235], 1], liver: [[-0.04, -0.045, 1.095], 1], adrenals: [[0, 0.024, 1.09], 1], kidneys: [[0, 0.028, 1.045], 1], stomach: [[0.05, -0.045, 1.085], 0], colon: [[0, -0.05, 0.935], 0], gut: [[0, -0.05, 0.935], 0] };
+const ORGANS = { brain: [[0, -0.03, 1.607], 1], eyes: [[0, -0.101, 1.571], 1], heart: [[0.018, -0.055, 1.205], 1], lungs: [[0, -0.018, 1.235], 1], airway: [[0, -0.018, 1.235], 1], liver: [[-0.04, -0.045, 1.095], 1], adrenals: [[0, 0.024, 1.09], 1], kidneys: [[0, 0.028, 1.045], 1], stomach: [[0.05, -0.045, 1.085], 0], colon: [[0, -0.05, 0.935], 0], gut: [[0, -0.05, 0.935], 0] };
 const KEYS = [
-  { a: -78, el: 3, t: [0, 0, 1.215], hw: 0.43, hh: 0.5, f: null, tags: 0 },
   { a: -90, el: 3, t: [0, 0, 1.215], hw: 0.43, hh: 0.5, f: null, tags: 1 },
-  { a: -132, el: 6, t: [0, -0.02, 1.575], hw: 0.15, hh: 0.15, f: ['brain', 'eyes'] },
-  { a: -84, el: 2, t: [0.0, -0.03, 1.245], hw: 0.19, hh: 0.18, f: ['heart', 'lungs'] },
+  { a: -140, el: 7, t: [0, -0.035, 1.59], hw: 0.13, hh: 0.125, f: ['brain', 'eyes'] },
+  { a: -84, el: 2, t: [0.0, -0.03, 1.245], hw: 0.19, hh: 0.18, f: ['heart', 'lungs', 'airway'] },
   { a: -222, el: 12, t: [-0.005, 0, 1.085], hw: 0.17, hh: 0.16, f: ['adrenals', 'liver', 'kidneys'] },
   { a: -98, el: 2, t: [0.0, -0.05, 0.99], hw: 0.18, hh: 0.18, f: ['stomach', 'gut', 'colon'] },
   { a: -90, el: 3, t: [0, 0, 1.215], hw: 0.43, hh: 0.5, f: null, tags: 1 },
@@ -39,7 +38,7 @@ export async function start(root) {
       vec3 h=mix(vec3(.20,.055,.085),vec3(.66,.235,.17),g*.85), r=mix(vec3(.035,.17,.20),vec3(.17,.50,.49),g*.85); gl_FragColor=vec4(mix(r,h,s),1.); }` }));
   bg.frustumCulled = false; bg.renderOrder = -10; scene.add(bg);
 
-  const [gltf, map] = await Promise.all([new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync('/3d/body.glb'), new TextureLoader().loadAsync(`/3d/organs${small ? '-m' : ''}.webp`)]);
+  const [gltf, map] = await Promise.all([new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync('/3d/body.glb'), new TextureLoader().loadAsync(`/3d/scans${small ? '-m' : ''}.webp`)]);
   map.flipY = false; map.colorSpace = NoColorSpace; map.minFilter = LinearMipmapLinearFilter; map.anisotropy = 4;
   gltf.scene.updateMatrixWorld(true);
   const pick = (n) => gltf.scene.getObjectByName(n), setMat = (o, m, order = 0) => o.traverse((c) => { if (c.isMesh) { c.material = m; c.renderOrder = order; c.frustumCulled = false; } });
@@ -50,23 +49,40 @@ export async function start(root) {
   const org = {};
   for (const [n, [c, hot]] of Object.entries(ORGANS)) {
     const m = new ShaderMaterial({ uniforms: { uS, uT, map: { value: map }, uWave: { value: hot ? 0 : reduced ? 0 : 1 }, uHot: { value: hot }, uDim: { value: 0 } }, vertexShader: VERT,
-      fragmentShader: LIT + `uniform sampler2D map; uniform float uHot,uDim; varying vec2 vU; varying float vS; varying vec3 vN,vV; void main(){ vec3 c=texture2D(map,vU).rgb; float busy=mix(1.-vS,vS,uHot);
+      fragmentShader: LIT + `uniform sampler2D map; uniform float uHot,uDim; varying vec2 vU; varying float vS; varying vec3 vN,vV; void main(){ vec3 c=texture2D(map,vU).rgb; c=mix(c,c*c*1.38,.6); float busy=mix(1.-vS,vS,uHot);
         float rim=pow(1.-abs(dot(normalize(vN),normalize(vV))),2.2); vec3 glow=mix(COOL,HOT,vS); float l=dot(c,vec3(.3,.6,.1));
-        vec3 quiet=mix(vec3(l),glow*l,.35)*.62; vec3 col=mix(quiet,c*1.08,uHot>.5?.72+.28*busy:.12+.88*busy); col*=mix(vec3(1.),mix(vec3(.80,.98,.96),vec3(1.16,.74,.56),vS),uHot*.8); col+=glow*rim*(.18+.5*busy);
+        vec3 quiet=mix(c,mix(vec3(l),glow*l,.45),.55)*.76; vec3 col=mix(quiet,c*1.10,uHot>.5?.72+.28*busy:.12+.88*busy);
+        vec3 nn=normalize(vN),hv=normalize(normalize(vec3(-.45,.75,.6))+normalize(vV)); float wet=pow(max(0.,dot(nn,hv)),46.)*.34+pow(max(0.,dot(nn,hv)),9.)*.07; col*=mix(vec3(1.),mix(vec3(.80,.98,.96),vec3(1.10,.80,.68),vS),uHot*.7); col+=glow*rim*(.12+.34*busy)+wet*(.55+.45*busy);
         col=mix(col,mix(vec3(.06,.24,.27),vec3(.34,.11,.12),vS)+col*.22,uDim); gl_FragColor=vec4(col,1.); }` });
     const o = pick(n); setMat(o, m); const g = new Group(); g.position.copy(B(...c)); scene.add(g); g.updateMatrixWorld(true); g.attach(o); org[n] = { g, m, c, d: depth(c[2]) };
   }
-  // pupils
-  const dark = (r, z, col, order) => [-1, 1].map((s) => { const e = new Mesh(new SphereGeometry(1, 20, 12), new ShaderMaterial({ fragmentShader: `void main(){gl_FragColor=vec4(${col},1.);}` })); e.position.set(s * 0.0315, 1.571, z); e.scale.set(r, r, 0.0022); e.renderOrder = order; scene.add(e); return e; });
-  dark(0.0066, 0.1127, '.36,.21,.11', 0); const pupils = dark(0.003, 0.1142, '.02,.015,.02', 0);
+  // eyes: iris, pupil and lids are drawn on the ball. From far the lids hide most of it, so nobody stares; close up the whole eye sits in its socket
+  const uPupil = { value: 0.18 };
+  const eye = new ShaderMaterial({ uniforms: { uS, uPupil, uClose, uDim: org.eyes.m.uniforms.uDim }, vertexShader: BAND + 'varying vec3 vN,vV; varying float vS,vX; void main(){ vec4 w=modelMatrix*vec4(position,1.); vN=normalize(mat3(modelMatrix)*normal); vX=sign(w.x); vS=uS[1]; vV=normalize(cameraPosition-w.xyz); gl_Position=projectionMatrix*viewMatrix*w; }',
+    fragmentShader: `uniform float uPupil,uDim,uClose; varying vec3 vN,vV; varying float vS,vX; float h1(float n){ return fract(sin(n*91.7)*4375.5); } float no(float x){ float i=floor(x); return mix(h1(i),h1(i+1.),smoothstep(0.,1.,x-i)); }
+      void main(){ vec3 n=normalize(vN); float a=acos(clamp(n.z,-1.,1.)), t=atan(n.y,n.x); const float I=.50;
+        vec3 white=mix(vec3(.93,.90,.87),vec3(.80,.56,.50),smoothstep(.55,1.35,a)); white=mix(white,vec3(.80,.42,.38),.22*smoothstep(.55,.95,no(t*15.+a*5.))*smoothstep(.7,1.5,a));
+        float f=no(t*26.)*.6+no(t*61.+4.)*.4, k=smoothstep(uPupil,I,a); vec3 iris=mix(vec3(.62,.38,.17),vec3(.34,.18,.08),k)*(.6+.8*f); iris*=1.-.65*smoothstep(I*.82,I,a);
+        vec3 c=mix(iris,white,smoothstep(I-.03,I+.03,a)); c=mix(vec3(.012,.01,.012),c,smoothstep(uPupil-.02,uPupil+.02,a));
+        float side=n.x*vX, lid=.40*(1.-pow(abs(side*1.02),2.2))+.05*side, up=n.y-lid*1.0, lo=-n.y-lid*.86; float open=mix(1.-smoothstep(-.02,.03,max(up,lo)),1.,smoothstep(.3,.9,uClose));
+        c*=mix(.62+.38*smoothstep(-.02,-.26,up),.80+.20*n.y,uClose); c*=1.-.30*uClose*smoothstep(1.,2.,a);                       // shade under the upper lid
+        vec3 hv=normalize(normalize(vec3(-.35,.62,.9))+normalize(vV)); c+=vec3(1.,.98,.95)*smoothstep(.9965,.9985,dot(n,hv))*.9*step(a,.8);
+        float r=pow(1.-abs(dot(n,normalize(vV))),2.); vec3 back=mix(vec3(.13,.40,.42),vec3(.46,.17,.15),vS)*(1.+1.3*r); c=mix(back,c*mix(vec3(1.),vec3(1.06,.9,.84),vS),open*(1.-uClose*.30*smoothstep(I,I+.5,a)));
+        gl_FragColor=vec4(mix(c,back*.8,uDim),1.); }` });
+  org.eyes.g.traverse((o) => { if (o.isMesh) o.material = eye; });
 
   const ghost = (frag, extra = {}) => new ShaderMaterial({ uniforms: { uS, uT, uClose, uWave: { value: 0 } }, vertexShader: VERT.replace('varying float vS;', 'varying float vS; varying float vY; varying float vX;').replace('vN=n;', 'vN=n; vY=w.y; vX=abs(w.x);'), fragmentShader: LIT + 'uniform float uT,uClose; varying float vS,vY,vX; varying vec3 vN,vV;' + frag, transparent: true, depthWrite: false, ...extra });
-  setMat(pick('bones'), ghost('void main(){ float r=1.-abs(dot(normalize(vN),normalize(vV))); gl_FragColor=vec4(mix(vec3(.80,.96,.92),vec3(1.,.84,.70),vS),(.07+.34*r*r)*(1.-uClose*.72)); }'), 3);
+  // the lungs are thin glass, so the airways inside show
+  org.lungs.g.traverse((o) => { if (o.isMesh) { o.renderOrder = 2; o.material = new ShaderMaterial({ uniforms: { ...org.lungs.m.uniforms, uClose }, transparent: true, depthWrite: false, vertexShader: VERT,
+    fragmentShader: LIT + `uniform sampler2D map; uniform float uDim,uClose; varying vec2 vU; varying float vS; varying vec3 vN,vV; void main(){ vec3 c=texture2D(map,vU).rgb; vec3 n=normalize(vN),v=normalize(vV); float r=1.-abs(dot(n,v));
+      vec3 hv=normalize(normalize(vec3(-.45,.75,.6))+v); float wet=pow(max(0.,dot(n,hv)),60.)*.35; c=mix(c,c*mix(COOL,HOT,vS)*1.3,.18)+wet; float a=mix(.40,.30,uClose)+.55*pow(r,1.7)+wet; gl_FragColor=vec4(c+mix(COOL,HOT,vS)*r*r*.25,clamp(a,0.,.95)*(1.-uDim*.75)); }` }); } });
+  const xray = (o, k) => setMat(o, ghost('void main(){ float r=1.-abs(dot(normalize(vN),normalize(vV))); gl_FragColor=vec4(mix(vec3(.80,.96,.92),vec3(1.,.84,.70),vS),(.07+.34*r*r)*' + k + '); }'), 3);
+  xray(pick('bones'), '(1.-uClose*.72)'); xray(pick('skull'), '(.42+uClose*.30)');
   // glass skin: first its depth, then only the nearest layer, so arms and back do not show twice
   const skin = pick('body'), pre = skin.clone(true); setMat(pre, new ShaderMaterial({ colorWrite: false, transparent: true, polygonOffset: true, polygonOffsetFactor: 1.5, polygonOffsetUnits: 4, vertexShader: 'void main(){vec4 w=modelMatrix*vec4(position,1.); gl_Position=projectionMatrix*viewMatrix*w;}', fragmentShader: 'void main(){gl_FragColor=vec4(0.);}' }), 5);
   setMat(skin, ghost(`void main(){ float r=1.-max(0.,dot(normalize(vN),normalize(vV))); float edge=4.*vS*(1.-vS); vec3 c=mix(vec3(.70,1.,.93),vec3(1.,.66,.44),vS);
       float l=max(0.,dot(normalize(vN),normalize(vec3(-.5,.7,.6)))); float a=.045+.10*l*l+.72*pow(r,2.4)+edge*.30; a*=smoothstep(.70,.88,vY+smoothstep(.17,.25,vX)*.2)*(1.-uClose*.45); gl_FragColor=vec4(c+edge*.3,a); }`), 6);
-  [skin, pre, pick('bones')].forEach((o) => scene.attach(o));
+  [skin, pre, pick('bones'), pick('skull')].forEach((o) => scene.attach(o));
 
   const nerve = (n, on, speed, gap, sharp, col) => { const o = pick(n); setMat(o, new ShaderMaterial({ uniforms: { uS, uP: speed }, transparent: true, depthWrite: false, blending: AdditiveBlending,
       vertexShader: BAND + DEPTH + 'varying float vL,vS; void main(){ vL=uv.x; vec4 w=modelMatrix*vec4(position,1.); vS=band(dep(w.y)); gl_Position=projectionMatrix*viewMatrix*w; }',
@@ -80,7 +96,7 @@ export async function start(root) {
   const pg = new BufferGeometry(); pg.setAttribute('position', new BufferAttribute(a0, 3)); pg.setAttribute('e', new BufferAttribute(a2, 3)); pg.setAttribute('sd', new BufferAttribute(sd, 2));
   const drops = new Points(pg, new ShaderMaterial({ uniforms: { uS, uT, uPx }, transparent: true, depthWrite: false, blending: NormalBlending, vertexShader: BAND + DEPTH + `attribute vec3 e; attribute vec2 sd; uniform float uT,uPx; varying float vA; varying float vK; void main(){ float t=fract(uT*.16+sd.x); vec3 h=vec3(.012,1.21,.05); vec3 p=t<.3?mix(position,h,smoothstep(0.,1.,t/.3)):mix(h,e,smoothstep(0.,1.,(t-.3)/.7));
       p+=.012*vec3(sin(sd.x*90.+t*9.),sin(sd.x*50.+t*7.),cos(sd.x*70.+t*8.)); vA=band(dep(1.09))*smoothstep(0.,.05,t)*(1.-smoothstep(.85,1.,t)); vK=sd.y; vec4 m=viewMatrix*vec4(p,1.); gl_Position=projectionMatrix*m; gl_PointSize=uPx*(sd.y>.5?.0052:.0066)/-m.z; }`,
-    fragmentShader: 'varying float vA,vK; void main(){ vec2 q=gl_PointCoord-.5; float r=vK>.5?max(abs(q.x),abs(q.y))*1.15:length(q); float a=1.-smoothstep(.34,.5,r); gl_FragColor=vec4(vK>.5?vec3(1.,.97,.92):mix(vec3(1.,.58,.10),vec3(1.,.86,.45),1.-r*2.),a*vA); }' }));
+    fragmentShader: 'varying float vA,vK; void main(){ vec2 q=gl_PointCoord-.5; float r=length(q); float a=vK>.5?1.-smoothstep(.22,.5,r):1.-smoothstep(.34,.5,r); gl_FragColor=vec4(vK>.5?vec3(1.,.97,.92):mix(vec3(1.,.58,.10),vec3(1.,.86,.45),1.-r*2.),a*vA); }' }));
   drops.frustumCulled = false; drops.renderOrder = 4; scene.add(drops);
 
   // ---- layout ----
@@ -100,8 +116,9 @@ export async function start(root) {
     const y = scrollY + innerHeight / 2, L = centers.length - 1; let i = 0, f = 0;
     if (y >= centers[L]) i = L; else if (y > centers[0]) { while (i < L && y >= centers[i + 1]) i++; f = (y - centers[i]) / (centers[i + 1] - centers[i]); }
     const st = f > 0.55 ? i + 1 : i; if (st !== stop) { stop = st; since = performance.now(); tapped = null; }
-    // each stop opens in stress, then settles into rest by itself
-    if (tapped === null) { const m = st === 0 || st === L ? 0 : st === 1 ? 1 : performance.now() - since < 4200 ? 1 : 0; if (m !== mode) setMode(m); }
+    // each stop opens in stress, then settles into rest by itself. The first one opens at rest, so the alarm can be seen running down
+    if (st === 0 && root.getBoundingClientRect().top > innerHeight * 0.3) since = performance.now();      // the first stop starts its clock when the reader gets there
+    const s = performance.now() - since; if (tapped === null) { const m = st === L ? 0 : st === 0 ? (s > 2200 && s < 9000 ? 1 : 0) : s < 4200 ? 1 : 0; if (m !== mode) setMode(m); }
     return Math.min(L, i + ease(clamp((f - 0.22) / 0.6)));
   };
 
@@ -115,14 +132,14 @@ export async function start(root) {
     const sh = at(org.heart.d), sl = at(org.lungs.d);
     if (!reduced) { uT.value += dt; uPS.value += dt * 0.55; uPR.value += dt * 0.12; bp += (dt / mix(10, 2.4, sl)) * Math.PI * 2; hp = (hp + dt * mix(1.0, 2.05, sh)) % 1; }
     // breath in for half the cycle, out for the other half
-    const br = Math.sin(bp - Math.PI / 2) * 0.5 + 0.5, amp = mix(0.13, 0.055, sl); org.lungs.g.scale.set(1 + amp * 0.8 * br, 1 + amp * 0.55 * br, 1 + amp * br);
+    const br = Math.sin(bp - Math.PI / 2) * 0.5 + 0.5, amp = mix(0.13, 0.055, sl); for (const o of [org.lungs.g, org.airway.g]) o.scale.set(1 + amp * 0.8 * br, 1 + amp * 0.55 * br, 1 + amp * br);
     const beat = Math.exp(-Math.pow((hp - 0.12) / 0.07, 2)) + 0.55 * Math.exp(-Math.pow((hp - 0.36) / 0.08, 2)); org.heart.g.scale.setScalar(1 + beat * mix(0.045, 0.12, sh));
     org.adrenals.g.scale.setScalar(1 + 0.22 * at(org.adrenals.d) * (0.6 + 0.4 * Math.sin(uT.value * 9)));
-    const pu = mix(0.0021, 0.0049, S[1]); pupils.forEach((e) => e.scale.set(pu, pu, 0.0022));
+    uPupil.value = mix(0.17, 0.34, S[1]);
     if (words && !reduced) { const t = Math.cos(bp - Math.PI / 2) > 0 ? 'Breathe in' : 'Breathe out'; if (words.textContent !== t) words.textContent = t; words.style.setProperty('--b', br.toFixed(3)); }
 
     const i = Math.min(Math.floor(p), KEYS.length - 2), t = p - i, a = KEYS[i], b = KEYS[i + 1], m = (f) => mix(a[f], b[f], t), near = KEYS[Math.round(p)];
-    for (const o in org) { const want = near.f && !near.f.includes(o) ? 1 : 0; dim[o] += (want - dim[o]) * (1 - Math.exp(-dt * 7)); org[o].m.uniforms.uDim.value = dim[o] * 0.8; }
+    for (const o in org) { const want = near.f && !near.f.includes(o) ? 1 : 0; dim[o] += (want - dim[o]) * (1 - Math.exp(-dt * 7)); org[o].m.uniforms.uDim.value = dim[o] * 0.68; }
     uClose.value += ((near.f ? 1 : 0) - uClose.value) * (1 - Math.exp(-dt * 6));
     sway += dt * 0.35; const asp = region.w / region.h, tan = Math.tan(12 * rad), full = !wide && !near.f ? 1.0 : 1, d = Math.max(m('hh') / tan, (m('hw') * full) / (tan * asp));
     const an = (m('a') + (reduced ? 0 : Math.sin(sway) * 5)) * rad, el = m('el') * rad, T = [0, 1, 2].map((c) => mix(a.t[c], b.t[c], t));

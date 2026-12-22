@@ -98,13 +98,13 @@ const desc = "Your diagnosis has a cause. Sankalp helps you find it and work on 
 <div class="inside" id="inside" data-mode="rest">
   <div class="stage" aria-hidden="true"><picture><source media="(min-aspect-ratio: 1/1)" srcset="/3d/body-wide.webp"><img src="/3d/body-tall.webp" alt="" loading="lazy"></picture><canvas></canvas><svg class="leaders"></svg>
     {tags.map((t) => <div class="tag" data-at={t.at} data-side={t.side}><b>{t.name}</b><span class="s">{t.stress}</span><span class="r">{t.rest}</span></div>)}</div>
-  <section class="step first" data-step><div class="hold"><div class="say">
+  <section class="step two first" data-step><div class="hold"><div class="say">
     <h2>Now look inside. Your body has two modes.</h2>
-    <p>Stress mode is for danger. Rest mode is for repair. Doctors call them the sympathetic and parasympathetic nervous systems. You need both.</p>
-  </div></div></section>
-  <section class="step" data-step><div class="hold"><div class="say">
-    <h2>One message can set off the alarm.</h2>
-    <p>An angry boss, a bill, a bad night. It starts in the brain and runs down through everything.</p>
+    <p>One message can set off the alarm: an angry boss, a bill, a bad night. It starts in the brain and runs down through everything.</p>
+    <div class="modes">
+      <button type="button" data-mode-btn="stress" aria-pressed="false"><b>Stress mode</b><span>For danger. Doctors call it sympathetic.</span></button>
+      <button type="button" data-mode-btn="rest" aria-pressed="true"><b>Rest mode</b><span>For repair. Doctors call it parasympathetic.</span></button>
+    </div>
   </div></div></section>
   {modes.map((m) => (
     <section class="step two" data-step><div class="hold"><div class="say">
@@ -117,7 +117,7 @@ const desc = "Your diagnosis has a cause. Sankalp helps you find it and work on 
   ))}
   <section class="step last2" data-step><div class="hold"><div class="say">
     <h2>The trouble starts when the alarm never stops.</h2>
-    <p>Sleep, food, movement, gut and mind are how we help your body find its way back to rest.</p>
+    <p>You need both modes. Sleep, food, movement, gut and mind are how we help your body find its way back to rest.</p>
     <p class="with"><span class="breath">Breathe in</span> with the lungs. Three slow breaths is a start.</p>
     <a class="read" href="blog/sns-pns-how-your-nervous-system-controls-health.html">Read how the two modes work</a>
   </div></div></section>
@@ -191,4 +191,5 @@ const desc = "Your diagnosis has a cause. Sankalp helps you find it and work on 
   document.addEventListener('click', (e) => { if (menu.open && !(e.target as Element).closest('summary')) menu.open = false; });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') menu.open = false; });
 </script>
+  <p>Organ shapes: <a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/desc.html" target="_blank" rel="noopener">BodyParts3D</a>, © The Database Center for Life Science, licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC Attribution 4.0 International</a>, changed by us. Simplified, for learning only.</p>
 </body></html>

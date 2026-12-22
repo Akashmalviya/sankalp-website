@@ -151,3 +151,4 @@ footer p{max-width:62em;margin-top:12px}
 }
 @media (max-width:760px) and (max-height:700px){.say p{font-size:16.5px}h1{font-size:34px}h2{font-size:28px}.slab li{padding:6px 0 4px;font-size:16px}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+footer p a{text-underline-offset:3px}

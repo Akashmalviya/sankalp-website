@@ -1,9 +1,11 @@
 """Glass body with organs and the two nerve systems.
  blender -b --disable-autoexec -P blender/body.py -- <human_base_meshes_bundle.blend> preview out.png
  blender -b --disable-autoexec -P blender/body.py -- <human_base_meshes_bundle.blend> export <dir> [samples]
-Body and bones: Blender Studio Human Base Meshes (CC0). Organs and nerves are ours: simplified, not for diagnosis.
+Body and bones: Blender Studio Human Base Meshes (CC0). Brain, heart, airways, liver, stomach, bowel, kidneys and glands: real body scans from BodyParts3D
+(c) The Database Center for Life Science, CC BY 4.0 (credit it on every page that shows them). Set BP3D=<folder of FJ*.obj files>,
+unzipped from partof_BP3D_4.0_obj_99.zip at dbarchive.biosciencedbc.jp/en/bodyparts3d, plus FJ1793 1794 1837-1840 2428 from the isa_ zip. The other organs and the nerves are ours: simplified, not for diagnosis.
 Metres, z up, the figure faces -y, its left side is +x."""
-import bpy, sys, math, random
+import bpy, sys, os, math, random
 import numpy as np
 from math import sin, cos, pi
 from mathutils import Vector, Matrix, noise
@@ -12,7 +14,7 @@ random.seed(2); bpy.ops.wm.read_factory_settings(use_empty=True); S=bpy.context.
 with bpy.data.libraries.load(SRC) as (a,b):
     b.objects=['GEO-body_male_realistic']; b.collections=['Skeleton - Realistic']
 body=b.objects[0]; S.collection.objects.link(body); body.location=(0,0,0); S.collection.children.link(b.collections[0])
-bones=[o for o in b.collections[0].all_objects if o.type=='MESH' and any(k in o.name for k in('spine_','ripcage','sacral','clavicle'))]
+bones=[o for o in b.collections[0].all_objects if o.type=='MESH' and any(k in o.name for k in('spine_','ripcage','sacral','clavicle','skull','jaw','mandible','teeth'))]; print('PARTS',[o.name for o in b.collections[0].all_objects if o.type=='MESH'][:60])
 for o in bones+[body]:
     for m in o.modifiers:
         if m.type=='MULTIRES': m.levels=1 if o is body else 0
@@ -20,15 +22,28 @@ bpy.context.view_layer.update(); dg=bpy.context.evaluated_depsgraph_get()
 def flat(o):
     e=o.evaluated_get(dg); me=bpy.data.meshes.new_from_object(e); me.transform(o.matrix_world); return me
 def rgb(h): return tuple(((int(h[i:i+2],16)/255+.055)/1.055)**2.4 for i in(1,3,5))+(1,)
-def mat(n,c,c2,scale=30,rough=.35,bump=.2,sss=.0):
+def mat(n,c,c2,scale=30,rough=.35,bump=.2,veins=0,vc='#a8322f',ao_d=.02,vs=60):
     m=bpy.data.materials.new(n); m.use_nodes=True; nt=m.node_tree; N=nt.nodes; L=nt.links; p=N['Principled BSDF']; p.inputs['Roughness'].default_value=rough
     g=N.new('ShaderNodeNewGeometry'); t=N.new('ShaderNodeTexNoise'); t.inputs['Scale'].default_value=scale; t.inputs['Detail'].default_value=5; L.new(g.outputs['Position'],t.inputs['Vector'])
     r=N.new('ShaderNodeValToRGB'); r.color_ramp.elements[0].position=.35; r.color_ramp.elements[1].position=.65; r.color_ramp.elements[0].color=rgb(c2); r.color_ramp.elements[1].color=rgb(c); L.new(t.outputs['Fac'],r.inputs[0])
-    ao=N.new('ShaderNodeAmbientOcclusion'); ao.inputs['Distance'].default_value=.02; ao.samples=6; mr=N.new('ShaderNodeMapRange'); mr.inputs[1].default_value=.3; mr.inputs[2].default_value=.95; mr.inputs[3].default_value=.35; mr.inputs[4].default_value=1; L.new(ao.outputs['AO'],mr.inputs[0])
-    x=N.new('ShaderNodeVectorMath'); x.operation='SCALE'; L.new(r.outputs[0],x.inputs[0]); L.new(mr.outputs[0],x.inputs['Scale']); L.new(x.outputs[0],p.inputs['Base Color'])
+    ao=N.new('ShaderNodeAmbientOcclusion'); ao.inputs['Distance'].default_value=ao_d; ao.samples=6; mr=N.new('ShaderNodeMapRange'); mr.inputs[1].default_value=.3; mr.inputs[2].default_value=.95; mr.inputs[3].default_value=.26; mr.inputs[4].default_value=1; L.new(ao.outputs['AO'],mr.inputs[0])
+    x=N.new('ShaderNodeVectorMath'); x.operation='SCALE'; top=r.outputs[0]
+    if veins:      # fine branching blood vessels: thin edges between warped cells, broken up so they do not look like a net
+        w=N.new('ShaderNodeTexNoise'); w.inputs['Scale'].default_value=vs*.7; w.inputs['Detail'].default_value=3; L.new(g.outputs['Position'],w.inputs['Vector'])
+        a=N.new('ShaderNodeVectorMath'); a.operation='SCALE'; a.inputs['Scale'].default_value=1.1/vs; L.new(w.outputs['Color'],a.inputs[0]); b2=N.new('ShaderNodeVectorMath'); L.new(g.outputs['Position'],b2.inputs[0]); L.new(a.outputs[0],b2.inputs[1])
+        for sc,wd,am in((vs,.035,1),(vs*2.3,.05,.6)):
+            v=N.new('ShaderNodeTexVoronoi'); v.feature='DISTANCE_TO_EDGE'; v.inputs['Scale'].default_value=sc; L.new(b2.outputs[0],v.inputs['Vector'])
+            e=N.new('ShaderNodeMapRange'); e.interpolation_type='SMOOTHSTEP'; e.inputs[1].default_value=0; e.inputs[2].default_value=wd; e.inputs[3].default_value=veins*am; e.inputs[4].default_value=0; L.new(v.outputs['Distance'],e.inputs[0])
+            q=N.new('ShaderNodeTexNoise'); q.inputs['Scale'].default_value=sc*.55; L.new(g.outputs['Position'],q.inputs['Vector']); k=N.new('ShaderNodeMapRange'); k.inputs[1].default_value=.42; k.inputs[2].default_value=.62; L.new(q.outputs['Fac'],k.inputs[0])
+            z=N.new('ShaderNodeMath'); z.operation='MULTIPLY'; L.new(e.outputs[0],z.inputs[0]); L.new(k.outputs[0],z.inputs[1])
+            mx=N.new('ShaderNodeMix'); mx.data_type='RGBA'; L.new(z.outputs[0],mx.inputs[0]); L.new(top,mx.inputs[6]); mx.inputs[7].default_value=rgb(vc); top=mx.outputs[2]
+    L.new(top,x.inputs[0]); L.new(mr.outputs[0],x.inputs['Scale']); L.new(x.outputs[0],p.inputs['Base Color'])
     b=N.new('ShaderNodeBump'); b.inputs['Strength'].default_value=bump; b.inputs['Distance'].default_value=.002; L.new(t.outputs['Fac'],b.inputs['Height']); L.new(b.outputs[0],p.inputs['Normal']); return m
-M=dict(brain=mat('brain','#f0b3a6','#dc8f86',40),heart=mat('heart','#d8453f','#a82730',28),vessel=mat('vessel','#d85a50','#b03a3c',30),lungs=mat('lungs','#f2a79c','#dd8580',45,.5,.4),liver=mat('liver','#a8483a','#86342c',22,.25),
- stomach=mat('stomach','#eb9a80','#d57a66',26),gut=mat('gut','#f0a68c','#dc8470',34),colon=mat('colon','#d98672','#bd6a5c',30),kidney=mat('kidney','#a5483f','#8a3833',30),adrenal=mat('adrenal','#f7b23c','#e8942a',40),bone=mat('bone','#f3ead9','#dccdb4',30,.6),eye=mat('eye','#ffffff','#f4eeee',10,.15,0))
+M=dict(brain=mat('brain','#ecc3b4','#dda293',34,.32,.12,.75,'#a53a38',.007,46),cerebellum=mat('cerebellum','#dba491','#c98978',60,.4,.2,0,ao_d=.004),stem=mat('stem','#f0dcc4','#e2c4a8',40,.4,.1,0,ao_d=.006),gall=mat('gall','#6f8a4a','#557038',40),heart=mat('heart','#b8463c','#94322d',30,.26,.25,.16,'#e0b277',.016,34),vessel=mat('vessel','#d0604f','#b8463c',30),pulm=mat('pulm','#a58aa0','#8d7390',30),vein=mat('vein','#7286a4','#5f7393',30),coron=mat('coron','#c2453a','#a8332f',30),lungs=mat('lungs','#e6b0a6','#d3928a',38,.45,.2,.4,'#8a5654',.02,80),airway=mat('airway','#efd9cc','#dcbcae',40,.4,.2,0,ao_d=.01),liver=mat('liver','#9c4234','#7f3029',26,.2,.12,0,ao_d=.012),
+ stomach=mat('stomach','#e9a38e','#d98873',24,.3,.12,.7,'#a83a34',.02,34),gut=mat('gut','#eeb09c','#e09684',40,.28,.1,.6,'#b04840',.010,70),colon=mat('colon','#d9927c','#c67b68',34,.32,.12,.6,'#9c3b34',.010,52),kidney=mat('kidney','#96402f','#7a3027',26,.25,.15,.35,'#5c1f1c',.015,60),adrenal=mat('adrenal','#f7b23c','#e8942a',40),bone=mat('bone','#f3ead9','#dccdb4',30,.6),eye=mat('eye','#ffffff','#f4eeee',10,.15,0))
+nt=M['cerebellum'].node_tree; N=nt.nodes; L=nt.links; p=N['Principled BSDF']; old=p.inputs['Base Color'].links[0].from_socket       # its fine leaves are thinner than our skin, so paint them
+g=N.new('ShaderNodeNewGeometry'); w=N.new('ShaderNodeTexWave'); w.bands_direction='Z'; w.inputs['Scale'].default_value=95; w.inputs['Distortion'].default_value=2.2; w.inputs['Detail'].default_value=1; w.inputs['Detail Scale'].default_value=.6; L.new(g.outputs['Position'],w.inputs['Vector'])
+k=N.new('ShaderNodeMapRange'); k.inputs[1].default_value=0; k.inputs[2].default_value=.45; k.inputs[3].default_value=.52; k.inputs[4].default_value=1; L.new(w.outputs['Fac'],k.inputs[0]); x=N.new('ShaderNodeVectorMath'); x.operation='SCALE'; L.new(old,x.inputs[0]); L.new(k.outputs[0],x.inputs['Scale']); L.new(x.outputs[0],p.inputs['Base Color'])
 def ob(name,v,f,m=None,uv=None):
     me=bpy.data.meshes.new(name); me.from_pydata([tuple(q) for q in v],[],f); me.update(); me.polygons.foreach_set('use_smooth',[True]*len(me.polygons))
     o=bpy.data.objects.new(name,me); S.collection.objects.link(o)
@@ -90,9 +105,70 @@ off=Vector((-(lo[0]+hi[0])/2,.012,-.088))   # the skeleton stands a little talle
 bs=[]
 for n,q in bm:
     q.data.transform(Matrix.Translation(off)); q.data.materials.clear(); q.data.materials.append(M['bone']); q.data.polygons.foreach_set('use_smooth',[True]*len(q.data.polygons)); S.collection.objects.link(q); bs.append(q)
-bone=join('bones',bs)
+skl=[q for q in bs if any(k in q.name for k in('skull','jaw','mandible','teeth'))]; bone=join('bones',[q for q in bs if q not in skl]); skull=join('skull',skl); print('SKULL',[np.round(x,3).tolist() for x in bb(skull)])
 for c in list(S.collection.children): S.collection.children.unlink(c)
 # ---- organs ----
+SC=os.environ['BP3D']; HI={}
+head=lambda v:(v[0]*.88,-.101+(v[1]+.152)*.88,1.571+(v[2]-1.518)*.88)          # their eye sits on our eye
+chest=lambda v:(.022+(v[0]-.0215)*.8,-.055+(v[1]+.123)*.8,1.205+(v[2]-1.222)*.8)
+belly=lambda v:(v[0]*.88,-.106+(v[1]+.202)*.80,1.150+(v[2]-1.183)*.82)
+def scan(name,parts,fit,voxel,tris,smooth=4,clip=None):
+    """parts: [(material, [file ids])]. One sealed skin per part; keeps a fine copy in HI for the bake, returns the light one."""
+    hi=[];lo=[]; tot=0
+    for k,(m,ids,*vx) in enumerate(parts):
+        V=[];F=[]
+        for i in ids:
+            n=len(V)
+            for l in open(f'{SC}/{i}.obj'):
+                if l[:2]=='v ': V.append(fit([float(x)/1000 for x in l.split()[1:4]]))
+                elif l[:2]=='f ': F.append([int(x.split('/')[0])-1+n for x in l.split()[1:]])
+        if clip: V=[clip(q) for q in V]
+        o=ob(f'{name}{k}',V,F,m); bpy.context.view_layer.objects.active=o; bpy.ops.object.select_all(action='DESELECT'); o.select_set(True)
+        o.data.remesh_voxel_size=vx[0] if vx else voxel; bpy.ops.object.voxel_remesh()
+        d=o.modifiers.new('s','SMOOTH'); d.factor=.5; d.iterations=1 if vx else smooth; bpy.ops.object.modifier_apply(modifier='s'); o.data.polygons.foreach_set('use_smooth',[True]*len(o.data.polygons)); 
+        if not o.data.materials: o.data.materials.append(M[m])
+        if name in('liver','kidneys','adrenals'): crumbs(o)
+        hi.append(o)
+    tot=sum(len(p.vertices)-2 for o in hi for p in o.data.polygons)
+    for o in hi:
+        c=o.copy(); c.data=o.data.copy(); S.collection.objects.link(c); lo.append(c); light(c,min(1,2.4*tris/tot))
+    peel(lo); left=sum(len(p.vertices)-2 for c in lo for p in c.data.polygons)
+    for c in lo: light(c,min(1,tris/left))
+    h=join(name+'_hi',hi); h.hide_render=True; HI[name]=h; print('SCAN',name,tot,'->',sum(len(o.data.polygons) for o in lo),[round(x,3) for x in bb(h)[0]],[round(x,3) for x in bb(h)[1]]); return lo
+def crumbs(o):
+    """drop loose bits smaller than a fifth of the biggest piece"""
+    import bmesh; m=bmesh.new(); m.from_mesh(o.data); seen=set(); G=[]
+    for v in m.verts:
+        if v in seen: continue
+        st=[v]; g=[]; seen.add(v)
+        while st:
+            a=st.pop(); g.append(a)
+            for e in a.link_edges:
+                b=e.other_vert(a)
+                if b not in seen: seen.add(b); st.append(b)
+        G.append(g)
+    big=max(len(g) for g in G); bad=[v for g in G if len(g)<big*.2 for v in g]; print('CRUMBS',o.name,[len(g) for g in G][:9],len(bad)); bmesh.ops.delete(m,geom=bad,context='VERTS'); m.to_mesh(o.data); m.free()
+def light(c,k):
+    bpy.context.view_layer.objects.active=c; d=c.modifiers.new('d','DECIMATE'); d.ratio=k; bpy.ops.object.modifier_apply(modifier='d')
+def peel(obs):
+    """drop the faces nobody can see (inside the brain and heart), so the triangles and the texture go to the outside"""
+    from mathutils.bvhtree import BVHTree
+    V=[];F=[]
+    for o in obs: n=len(V); V+=[v.co.copy() for v in o.data.vertices]; F+=[tuple(i+n for i in p.vertices) for p in o.data.polygons]
+    T=BVHTree.FromPolygons(V,F); D=[Vector((cos(i*2.39996)*math.sqrt(1-z*z),sin(i*2.39996)*math.sqrt(1-z*z),z)) for i in range(34) for z in[1-(2*i+1)/34]]
+    for o in obs:
+        bad=[]
+        for p in o.data.polygons:
+            c=p.center+p.normal*.0004
+            if all(T.ray_cast(c,d,.3)[0] for d in D if d.dot(p.normal)>.12): bad.append(p.index)
+        b=set(bad); import bmesh; m=bmesh.new(); m.from_mesh(o.data); m.faces.ensure_lookup_table(); bmesh.ops.delete(m,geom=[m.faces[i] for i in b],context='FACES'); m.to_mesh(o.data); m.free(); print('PEEL',o.name,len(bad),'of',len(bad)+len(o.data.polygons))
+def names(*w):
+    if not hasattr(names,'t'):
+        names.t={}
+        for l in open(os.path.join(SC,'..','partof_element_parts.txt')):
+            q=l.rstrip('\n').split('\t')
+            if len(q)>2: names.t.setdefault(q[1],set()).add(q[2])
+    return set().union(*[names.t[x] for x in w])
 def fold(p,q,s):
     w=noise.noise_vector(p*2.1+Vector((s*9,0,0)))*.62; n=noise.noise((p+w)*3.6+Vector((s,3,1))); g=abs(sin(n*8.5)); return q*(1+.075*(g**.6-.55))
 def hemi(s):
@@ -102,18 +178,25 @@ def hemi(s):
         q.z*=1-.18*(p.z<0); return q
     return fn
 B=(0,-.030,1.607)
-br=[ball('h',(s*.0265,B[1],B[2]),(.041,.076,.052),'brain',hemi(s),72,56) for s in(-1,1)]
-br+=[ball('c',(0,.022,1.565),(.042,.027,.021),'brain',lambda p,q:q*(1+.05*sin(p.z*34)),48,40),tube('stem',[(0,-.012,1.585),(0,-.004,1.56),(0,.004,1.53),(0,.018,1.47),(0,.026,1.40),(0,.040,1.28),(0,.050,1.16),(0,.036,1.04),(0,.026,.96)],lambda t,a:.0045+.0085*max(0,1-t*4.5),'brain',12)]
+inner=names('ventricular system of brain','diencephalon')|{'FJ1750','FJ1751'}
+br=scan('brain',[('brain',sorted(names('left cerebral hemisphere')-inner)+['FJ1837','FJ1839','FJ1793']),('brain',sorted(names('right cerebral hemisphere')-inner)+['FJ1838','FJ1840','FJ1794']),('cerebellum',['FJ1781','FJ1830'],.0006),('stem',['FJ1769','FJ1831','FJ1775','FJ1822','FJ1770','FJ1817'])],head,.00085,36000,3)
+low=[v.co for v in HI['brain'].data.vertices]; z0=min(v.z for v in low); e=[v for v in low if v.z<z0+.004]; e=sum(e,Vector())/len(e); print('CORD',[round(x,3) for x in e])
+br+=[tube('cord',[(e.x,e.y-.004,z0+.02),(e.x,e.y,z0+.003),(0,.014,1.49),(0,.026,1.40),(0,.040,1.28),(0,.050,1.16),(0,.036,1.04),(0,.026,.96)],lambda t,a:.0045+.0030*max(0,1-t*5),'stem',12)]
+br+=[tube('optic',[(s*.0305,-.0905,1.5715),(s*.026,-.075,1.574),(s*.014,-.054,1.579),(s*.004,-.044,1.581)],.0021,'stem',10) for s in(-1,1)]
+c=[o.copy() for o in br[-3:]]
+for o in c: o.data=o.data.copy(); S.collection.objects.link(o)
+HI['brain']=join('brain_hi',[HI['brain']]+c)
 join('brain',br,B)
 join('eyes',[ball('e',(s*.0315,-.101,1.571),(.0118,)*3,'eye',None,24,16) for s in(-1,1)],(0,-.101,1.571))
 H=(.018,-.055,1.205)
-def hrt(p,q):
-    t=(p.z+1)/2; q=Vector((q.x*(.42+.75*t**.8),q.y*(.5+.6*t**.8),q.z)); q.z+=-.010*math.exp(-(p.x/.35)**2)*(p.z>.4)*(p.z-.4)*2; q*=1-.05*math.exp(-((p.x*.8+p.z*.35-.05)/.12)**2); return q
-R=Matrix.Rotation(-.62,3,'Y')@Matrix.Rotation(.25,3,'X')
-he=[ball('h',H,(.041,.036,.052),'heart',hrt,48,36,R),
- tube('ao',[(.006,-.052,1.235),(.0,-.052,1.275),(.008,-.038,1.298),(.024,-.018,1.292),(.026,.0,1.26),(.022,.012,1.20),(.012,.016,1.10),(.004,.018,.96)],lambda t,a:.0125-.004*t,'vessel',14),
- tube('vc',[(-.022,-.045,1.31),(-.023,-.047,1.27),(-.02,-.05,1.225)],.0095,'vessel',12),tube('ca',[(.012,-.034,1.29),(.02,-.03,1.34),(.026,-.028,1.42),(.028,-.026,1.50),(.018,-.02,1.572)],lambda t,a:.0058-.003*t,'vessel',10),tube('ca',[(.0,-.045,1.29),(-.018,-.034,1.34),(-.026,-.028,1.42),(-.026,-.028,1.42),(-.028,-.026,1.50),(-.018,-.02,1.572)],lambda t,a:.0058-.003*t,'vessel',10)]
-join('heart',he,H)
+cor=names('right coronary artery','left coronary artery')
+DESC=[(.022,-.022,1.272),(.025,-.008,1.25),(.022,.008,1.20),(.012,.016,1.10),(.004,.018,.96)]
+CAR=[[(.018,-.036,1.270),(.020,-.040,1.34),(.026,-.030,1.42),(.028,-.026,1.50),(.018,-.02,1.56)],[(.004,-.046,1.268),(-.014,-.040,1.32),(-.024,-.030,1.40),(-.028,-.026,1.50),(-.018,-.02,1.56)]]
+he=scan('heart',[('heart',['FJ2428','FJ2438','FJ2439']),('vessel',['FJ3413','FJ3411']),('pulm',['FJ2966','FJ2924','FJ3019']),('vein',['FJ3645']),('coron',sorted(cor),.0005)],chest,.0008,20000,3)
+more=[tube('vc',[(-.007,-.049,1.264),(-.011,-.047,1.30),(-.026,-.040,1.34),(-.034,-.030,1.42)],lambda t,a:.0085-.0045*t,'vein',12)]+[tube('ao',DESC,lambda t,a:.0098-.002*t,'vessel',14)]+[tube('ca',P,lambda t,a:.0052-.0024*t,'vessel',10) for P in CAR]
+c=[o.copy() for o in more]
+for o in c: o.data=o.data.copy(); S.collection.objects.link(o)
+HI['heart']=join('heart_hi',[HI['heart']]+c); join('heart',he+more,H)
 def lung(s):
     def fn(p,q):
         t=(p.z+1)/2; k=1.08-.62*t**2.4; q=Vector((q.x*k,q.y*k,q.z))
@@ -123,35 +206,24 @@ def lung(s):
         return q
     return fn
 Lc=(0,-.018,1.235)
-join('lungs',[ball('l',(s*.082,-.018,1.232),(.056,.074,.118),'lungs',lung(s),64,56) for s in(-1,1)]+
- [tube('tr',[(0,-.05,1.455),(0,-.048,1.40),(0,-.036,1.33),(0,-.026,1.285)],lambda t,a:.0095+.0009*sin(t*110),'bone',16,16)]+[tube('bc',[(0,-.026,1.287),(s*.02,-.022,1.268),(s*.05,-.018,1.245)],lambda t,a:.0075-.003*t,'bone',12) for s in(-1,1)],Lc)
+join('lungs',[ball('l',(s*.082,-.018,1.232),(.056,.074,.118),'lungs',lung(s),64,56) for s in(-1,1)],Lc)
+air=scan('airway',[('airway',sorted(names('tracheobronchial tree')))],chest,.0006,15000,2)+[tube('tr',[(.004,-.033,1.33),(.002,-.042,1.37),(0,-.049,1.42),(0,-.05,1.455)],lambda t,a:.0088+.0008*sin(t*75),'airway',18,16)]
+c=air[-1].copy(); c.data=c.data.copy(); S.collection.objects.link(c); HI['airway']=join('airway_hi',[HI['airway'],c]); join('airway',air,Lc)
 V=(-.04,-.045,1.095)
-def liv(p,q):
-    t=(p.x+1)/2; q=Vector((q.x,q.y*(1-.45*t),q.z*(1.12-.72*t))); q.z+=.012*t-.01; q.x*=1; return q*(1-.05*math.exp(-((p.x-.35)/.06)**2)*(p.y<0))
-ball('liver',V,(.092,.058,.054),'liver',liv,56,40).location=(0,0,0); join('liver',[bpy.data.objects['liver']],V)
+join('liver',scan('liver',[('liver',['FJ2816']+['FJ%d'%i for i in range(2818,2825)]),('gall',['FJ2817'])],belly,.0019,5000,16),V)
 T=(.05,-.045,1.085)
-def sr(t,a):
-    pts=[(0,.007),(.24,.0085),(.36,.026),(.5,.037),(.66,.034),(.82,.024),(.94,.012),(1,.010)]
-    for (a0,r0),(a1,r1) in zip(pts,pts[1:]):
-        if t<=a1: u=(t-a0)/(a1-a0); u=u*u*(3-2*u); return r0+(r1-r0)*u
-    return .01
-join('stomach',[tube('s',[(.004,.0,1.32),(.006,.0,1.22),(.012,-.008,1.155),(.052,-.026,1.128),(.07,-.045,1.09),(.052,-.066,1.052),(.012,-.074,1.04),(-.018,-.062,1.045)],sr,'stomach',28,14)],T)
+join('stomach',scan('stomach',[('stomach',['FJ2564','FJ2563'])],belly,.0011,5000,5,lambda q:(q[0],q[1],min(q[2],1.33))),T)
 K=(0,.028,1.045)
-def kd(s): 
-    def fn(p,q): q.x-=s*.012*math.exp(-(p.z/.45)**2)*(-s*p.x>0)*-1*0; q.x+=s*.006*math.exp(-(p.z/.4)**2)*(1 if -s*p.x>.2 else 0); return q
-    return fn
-join('kidneys',[ball('k',(s*.058,.030,1.04-.008*(s<0)),(.024,.019,.044),'kidney',kd(s),32,28,Matrix.Rotation(-s*.2,3,'Y')) for s in(-1,1)],K)
-join('adrenals',[ball('a',(s*.050,.024,1.09-.008*(s<0)),(.019,.009,.0135),'adrenal',lambda p,q:Vector((q.x*(1-.45*max(0,p.z)),q.y,q.z*(1+.5*max(0,p.z)*(1-abs(p.x))))),28,20) for s in(-1,1)],(0,.024,1.09))
+back=lambda v:(lambda q:(q[0],q[1]+.040,q[2]+.010))(belly(v))
+ren=[tube('ra',P,r,m,10) for s,z in((1,1.040),(-1,1.022)) for P,r,m in(([(s*.004,.018,z+.012),(s*.022,.016,z+.010),(s*.040,.024,z+.004),(s*.052,.027,z)],.0030,'vessel'),([(s*-.006,.010,z+.006),(s*.018,.010,z+.004),(s*.038,.018,z-.003),(s*.052,.025,z-.006)],.0040,'vein'))]
+rc=[o.copy() for o in ren]
+for o in rc: o.data=o.data.copy(); S.collection.objects.link(o)
+join('kidneys',scan('kidneys',[('kidney',sorted(names('left kidney','right kidney')))],back,.0009,4500,4)+ren,K)
+HI['kidneys']=join('kidneys_hi2',[HI['kidneys']]+rc)
+join('adrenals',scan('adrenals',[('adrenal',sorted(names('left adrenal gland','right adrenal gland')))],back,.0006,2600,3),(0,.024,1.09))
 G=(0,-.05,.935)
-co=[(-.062,-.045,.852),(-.082,-.042,.885),(-.086,-.040,.935),(-.082,-.044,.99),(-.045,-.072,.998),(0,-.082,.982),(.045,-.072,1.0),(.084,-.040,1.012),(.088,-.034,.95),(.084,-.034,.89),(.058,-.036,.855),(.02,-.03,.862),(.0,-.004,.845),(0,.01,.80)]
-join('colon',[tube('c',co,lambda t,a:(.0172-.004*t)*(1+.14*abs(sin(t*pi*27))**.6-.05*(cos(a*3)>.8)),'colon',20,22)],G)
-P=[(-.018,-.06,1.02),(.01,-.05,1.0)]; rr=random.Random(5)
-rows=[(.965,-.052,.052),(.947,-.078,.056),(.929,-.052,.058),(.911,-.08,.056),(.893,-.054,.052),(.875,-.076,.042),(.859,-.055,.03)]
-for i,(z,y,w) in enumerate(rows):
-    s=1 if i%2 else -1
-    for u in(-1,-.5,0,.5,1): P.append((s*u*w+rr.uniform(-.003,.003),y+(.012 if abs(u)==.5 else -.004)+rr.uniform(-.004,.004),z+(.006*(-1)**int(u*2+2))+rr.uniform(-.003,.003)))
-P.append((-.05,-.05,.858))
-join('gut',[tube('g',P,lambda t,a:.0108*(1+.07*sin(t*260)),'gut',14,8)],G)
+join('colon',scan('colon',[('colon',['FJ2566','FJ2567','FJ2568','FJ2569','FJ2570','FJ2571','FJ2572','FJ2599'])],belly,.0009,15000,2),G)
+join('gut',scan('gut',[('gut',sorted(names('small intestine')-{'FJ2599'}-names('mesentery of small intestine')))],belly,.0009,24000,4),G)
 # ---- nerves: uv.x = distance travelled ----
 def nerves(name,paths,r):
     o=[tube('n',p,lambda t,a,r=r,k=k:r*k*(1-.45*t),None,6,9,True) for p,k in paths]; return join(name,o)
@@ -168,7 +240,7 @@ re+=[([(.012,-.02,1.145),(.04,-.05,1.12),(.062,-.075,1.085),(.035,-.092,1.05)],1
 nerves('nerves_stress',st,.0021); nerves('nerves_rest',re,.0021)
 # ---- body shell: one smooth skin ----
 me=flat(body); body.hide_render=True; bpy.data.objects.remove(body); sk=bpy.data.objects.new('body',me); S.collection.objects.link(sk); me.materials.clear(); me.polygons.foreach_set('use_smooth',[True]*len(me.polygons))
-for o,k in((sk,26000),(bone,16000)):     # light enough for phones
+for o,k in((sk,26000),(bone,16000),(skull,9000)):     # light enough for phones
     n=sum(len(p.vertices)-2 for p in o.data.polygons); d=o.modifiers.new('d','DECIMATE'); d.ratio=min(1,k/n); bpy.context.view_layer.objects.active=o; bpy.ops.object.modifier_apply(modifier='d'); print('LIGHT',o.name,n,'->',len(o.data.polygons))
 S.render.engine='CYCLES'; p=bpy.context.preferences.addons['cycles'].preferences; p.compute_device_type='METAL'; p.get_devices()
 for d in p.devices: d.use=d.type=='METAL'
@@ -177,17 +249,18 @@ w=bpy.data.worlds.new('w'); w.use_nodes=True; w.node_tree.nodes['Background'].in
 def area(loc,e,sz,c):
     l=bpy.data.lights.new('a','AREA'); l.energy=e; l.size=sz; l.color=c; o=bpy.data.objects.new('a',l); o.location=loc; o.rotation_euler=(Vector(loc)-Vector((0,0,1.2))).to_track_quat('Z','Y').to_euler(); S.collection.objects.link(o)
 area((-.9,-1.6,2.1),34,.7,(1,.95,.9)); area((1.4,-.6,1.4),9,.8,(.8,.9,1)); area((.3,1.3,1.6),12,.6,(1,.9,.85))
-ORG=['brain','eyes','heart','lungs','liver','stomach','kidneys','adrenals','colon','gut','bones']
+ORG=['brain','eyes','heart','lungs','airway','liver','stomach','kidneys','adrenals','colon','gut','bones','skull']
 if MODE=='preview':
-    sk.hide_render=True
+    sk.hide_render=True; bpy.data.objects['skull'].hide_render=True
+    for n in HI: HI[n].hide_render=False; bpy.data.objects[n].hide_render=True
     for n,c in(('nerves_stress',(1,.35,.05,1)),('nerves_rest',(.05,.8,.6,1))):
         m=bpy.data.materials.new(n); m.use_nodes=True; m.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value=c; bpy.data.objects[n].data.materials.clear(); bpy.data.objects[n].data.materials.append(m)
     S.render.film_transparent=False; S.render.resolution_x=800; S.render.resolution_y=1000; S.cycles.samples=40; S.cycles.use_denoising=True
     cd=bpy.data.cameras.new('c'); cd.lens=70; cam=bpy.data.objects.new('c',cd); S.collection.objects.link(cam); S.camera=cam
-    for i,loc in enumerate(((.0,-2.5,1.27),(1.9,-1.6,1.35))):
-        cam.location=loc; cam.rotation_euler=(Vector(loc)-Vector((0,-.02,1.23))).to_track_quat('Z','Y').to_euler(); S.render.filepath=OUT.replace('.png',f'{i}.png'); bpy.ops.render.render(write_still=True)
+    for i,(loc,to,cd.lens) in enumerate((((.0,-2.5,1.27),(0,-.02,1.23),70),((-.8,.05,1.60),(0,-.03,1.60),110),((0,-1.3,1.0),(0,-.05,.98),85),((.0,-1.1,1.25),(.0,-.05,1.215),100))):
+        cam.location=loc; cam.rotation_euler=(Vector(loc)-Vector(to)).to_track_quat('Z','Y').to_euler(); bpy.data.objects['bones'].hide_render=bpy.data.objects['lungs'].hide_render=(i in(2,3)); S.render.filepath=OUT.replace('.png',f'{i}.png'); bpy.ops.render.render(write_still=True)
 else:
-    import os,time; os.makedirs(OUT,exist_ok=True); SMP=int(A[3]) if len(A)>3 else 160
+    import time; os.makedirs(OUT,exist_ok=True); SMP=int(A[3]) if len(A)>3 else 160
     def sel(n):
         bpy.ops.object.select_all(action='DESELECT')
         for x in n: bpy.data.objects[x].select_set(True)
@@ -196,19 +269,23 @@ else:
         d=bpy.data.objects[n].data
         while d.uv_layers: d.uv_layers.remove(d.uv_layers[0])
         d.uv_layers.new(name='UVMap')
-    sel(ORG); bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.smart_project(angle_limit=math.radians(66),island_margin=.002,margin_method='FRACTION'); bpy.ops.object.mode_set(mode='OBJECT')
-    for n in ORG+['nerves_stress','nerves_rest','body']: assert bpy.data.objects.get(n),n
+    ORG=[n for n in ORG if n not in('bones','skull')]      # drawn as pale glass, they need no texture
+    sel(ORG); bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.smart_project(angle_limit=math.radians(80),island_margin=.0016,margin_method='FRACTION'); bpy.ops.object.mode_set(mode='OBJECT')
+    for n in ORG+['bones','skull','nerves_stress','nerves_rest','body']: assert bpy.data.objects.get(n),n
     # cut away what is never seen
     bpy.ops.object.select_all(action='SELECT')
+    for h in HI.values(): h.select_set(False)
     bpy.ops.export_scene.gltf(filepath=OUT+'/raw.glb',use_selection=True,export_materials='NONE',export_normals=True,export_yup=True,export_cameras=False,export_lights=False)
-    sk.hide_render=True; bpy.data.objects['nerves_stress'].hide_render=True; bpy.data.objects['nerves_rest'].hide_render=True
+    sk.hide_render=True; bpy.data.objects['bones'].hide_render=bpy.data.objects['skull'].hide_render=True; bpy.data.objects['nerves_stress'].hide_render=True; bpy.data.objects['nerves_rest'].hide_render=True
     z=2048; img=bpy.data.images.new('o',z,z,float_buffer=True)
     for m in M.values(): nd=m.node_tree.nodes.new('ShaderNodeTexImage'); nd.image=img; m.node_tree.nodes.active=nd
     S.cycles.samples=SMP; S.cycles.use_denoising=False; S.render.bake.margin=3; t=time.time()
     # each organ is baked alone, so it is not black where another one touches it
     for n in ORG:
         for x in ORG: bpy.data.objects[x].hide_render=(x!=n)
-        S.render.bake.use_clear=(n==ORG[0]); sel([n]); bpy.ops.object.bake(type='COMBINED')
+        S.render.bake.use_clear=(n==ORG[0]); h=HI.get(n)
+        if h: h.hide_render=False; sel([n,h.name]); bpy.ops.object.bake(type='COMBINED',use_selected_to_active=True,cage_extrusion=.0022,max_ray_distance=.006); h.hide_render=True; print('BAKE',n,flush=True)
+        else: sel([n]); bpy.ops.object.bake(type='COMBINED')
     exec(open(__file__.replace('body.py','bake.py')).read().split('import numpy as np')[1].split("for mode in")[0].replace('S.render','S.render')); fill(img,z)
     S.render.image_settings.file_format='PNG'; S.render.image_settings.color_mode='RGB'; img.save_render(OUT+'/organs.png',scene=S); print('BAKED organs',round(time.time()-t,1))
 print('TRIS',{o.name:sum(len(p.vertices)-2 for p in o.data.polygons) for o in bpy.data.objects if o.type=='MESH'})
